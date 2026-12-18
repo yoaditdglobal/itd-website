@@ -573,9 +573,10 @@ nav[data-nav-theme="light"] .font-display[aria-current="page"] {
 
 /* Homepage reviews marquee (ReviewsCarousel) — reuses the ticker keyframe.
    Speed easing on hover/focus/pause is done in JS via playbackRate, so no
-   animation-play-state here (it would fight the tween). */
+   animation-play-state here (it would fight the tween). Runs the keyframe in
+   reverse (-50% → 0) so the cards stream left to right. */
 .reviews-track {
-  animation: ticker var(--reviews-dur, 140s) linear infinite;
+  animation: ticker var(--reviews-dur, 140s) linear infinite reverse;
   will-change: transform;
   backface-visibility: hidden;
 }
