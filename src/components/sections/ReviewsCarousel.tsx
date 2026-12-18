@@ -9,7 +9,7 @@ import { REVIEWS, type Review, type ReviewSource } from "@/lib/reviews";
  * hand-picked Google + Trustpilot reviews (src/lib/reviews.ts).
  *
  * Loop = the LogoTicker pattern: two identical groups, gap + trailing pr (no
- * per-item margins), `ticker` keyframe 0 → -50% → seamless, zero drift.
+ * per-item margins), `ticker` keyframe run in reverse (-50% → 0, left to right) → seamless, zero drift.
  *
  * Feel: mouse hover and KEYBOARD focus (the strip is focusable) EASE the
  * marquee to a stop (Web Animations playbackRate tween) instead of freezing
