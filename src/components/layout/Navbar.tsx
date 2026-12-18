@@ -4,7 +4,7 @@ import { useState, useEffect, useLayoutEffect, useRef, type KeyboardEvent } from
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
 import Button from "@/components/ui/Button";
 import MegaPanel from "./MegaPanel";
 import MobileNavMenu from "./MobileNavMenu";
@@ -14,6 +14,8 @@ import { NAV_MENUS, isSectionActive, type NavMenuId } from "./nav-menus";
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const LOGIN_URL = "https://connexx.co.uk/";
+// Sister company (3PL warehousing + fulfilment) — external, opens in a new tab.
+const FULFILMENT_URL = "https://deltafulfilment.co.uk/";
 const PANEL_ID = "nav-mega-panel";
 
 interface NavTriggerProps {
@@ -349,6 +351,17 @@ export default function Navbar() {
               />
             </div>
           ))}
+          <a
+            href={FULFILMENT_URL}
+            target="_blank"
+            rel="noopener"
+            className="font-display relative flex items-center gap-1 px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:text-white"
+            onPointerEnter={closeOnMouse}
+          >
+            Fulfilment
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            <span className="sr-only">(Delta Fulfilment, opens in a new tab)</span>
+          </a>
         </div>
 
         {/* Desktop CTAs */}
@@ -436,6 +449,17 @@ export default function Navbar() {
                 </Link>
               }
             />
+            <a
+              href={FULFILMENT_URL}
+              target="_blank"
+              rel="noopener"
+              className="flex items-center justify-between py-3 font-display text-base font-medium text-white"
+              onClick={() => setMobileOpen(false)}
+            >
+              Fulfilment
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+              <span className="sr-only">(Delta Fulfilment, opens in a new tab)</span>
+            </a>
 
             {/* Mobile CTAs */}
             <div className="mt-6 flex flex-col gap-3">
