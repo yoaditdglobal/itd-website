@@ -25,6 +25,8 @@ type BuildMetadataInput = {
   noindex?: boolean;
   /** OpenGraph type. Defaults to "website"; use "article" for case studies / blog posts. */
   ogType?: "website" | "article";
+  /** Path of this page's markdown mirror (e.g. "/resources/glossary.md"), advertised as rel="alternate". */
+  markdownPath?: string;
 };
 
 /**
@@ -39,6 +41,7 @@ export function buildMetadata({
   keywords,
   noindex,
   ogType = "website",
+  markdownPath,
 }: BuildMetadataInput): Metadata {
   const url = `${SITE_URL}${path}`;
   const fullTitle = `${title} | ${SITE_NAME}`;
@@ -58,7 +61,10 @@ export function buildMetadata({
     description,
     keywords,
     metadataBase: new URL(SITE_URL),
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      ...(markdownPath ? { types: { "text/markdown": `${SITE_URL}${markdownPath}` } } : {}),
+    },
     openGraph: {
       title: fullTitle,
       description,

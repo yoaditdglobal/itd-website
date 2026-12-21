@@ -167,10 +167,47 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  // Markdown mirrors: /resources/glossary.md and /resources/case-studies/<slug>.md
+  // are served by app/md/[[...slug]]/route.ts. No Accept-header negotiation:
+  // Netlify's CDN cache is not keyed on Accept, so a cached markdown response
+  // could reach browsers.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/resources/glossary.md", destination: "/md/resources/glossary" },
+        {
+          source: "/resources/case-studies/:slug([a-z0-9-]+)\\.md",
+          destination: "/md/resources/case-studies/:slug",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   // Baseline security headers on every route (no CORS by design — the
   // same-origin default is the secure posture for these API routes).
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Home page advertises llms.txt, llms-full.txt and the sitemap. No crawler
+      // is known to rely on this; it is cheap discovery hygiene.
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value: [
+              '</llms.txt>; rel="describedby"; type="text/plain"',
+              '</llms-full.txt>; rel="describedby"; type="text/plain"',
+              '</sitemap.xml>; rel="sitemap"; type="application/xml"',
+            ].join(", "),
+          },
+        ],
+      },
+      // The /md/* route is the rewrite target only; keep it out of the index.
+      { source: "/md/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    ];
   },
 };
 
