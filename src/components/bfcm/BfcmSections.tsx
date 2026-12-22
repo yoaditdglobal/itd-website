@@ -5,6 +5,7 @@ import PeakCoverTilt from "@/components/peak/PeakCoverTilt";
 import PeakDownloadButton from "@/components/peak/PeakDownloadButton";
 import type { BFCM } from "@/lib/bfcm-config";
 import { CONNEXX_SUPPORT_URL } from "@/lib/site-config";
+import BfcmCountUp from "./BfcmCountUp";
 import BfcmInView from "./BfcmInView";
 import BfcmRace from "./BfcmRace";
 
@@ -52,7 +53,7 @@ export function BfcmHero({ hero, buttonLabel, coverSrc, coverAlt }: HeroProps) {
   );
 }
 
-/** Two giant figures side by side: one up, one sinking. */
+/** Two giant figures side by side, counting up on scroll. */
 export function BfcmMarket({ market }: { market: typeof BFCM.market }) {
   return (
     <section data-analytics-location="bfcm_market">
@@ -64,7 +65,9 @@ export function BfcmMarket({ market }: { market: typeof BFCM.market }) {
         <dl className="bfcm-split">
           {market.stats.map((s) => (
             <div key={s.value} className="bfcm-split__half">
-              <dt className="bfcm-split__num">{s.value}</dt>
+              <dt className="bfcm-split__num">
+                <BfcmCountUp value={s.value} />
+              </dt>
               <dd className="text-body-lg">
                 {s.line} <span className="whitespace-nowrap">({s.source})</span>
               </dd>

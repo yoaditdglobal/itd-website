@@ -94,10 +94,8 @@
   white-space: nowrap;
 }
 .bfcm-split__half:first-child .bfcm-split__num { color: var(--peak-yellow); }
-[data-anim="armed"] .bfcm-split__num { opacity: 0; transform: translateY(45%); }
-[data-anim="armed"] .bfcm-split__half + .bfcm-split__half .bfcm-split__num { transform: translateY(-70%); }
-[data-anim="go"] .bfcm-split__num { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
-[data-anim="go"] .bfcm-split__half + .bfcm-split__half .bfcm-split__num { transition-delay: 0.25s; }
+[data-anim="armed"] .bfcm-split__num { opacity: 0; }
+[data-anim="go"] .bfcm-split__num { transition: opacity 0.4s ease; }
 
 /* ─── The race ───────────────────────────────────────────────────────────── */
 .bfcm-gap {
