@@ -68,6 +68,9 @@ export type PeakCurveConfig = {
   lockLabel: string;
 };
 
+/** Which gated report a page is for. Drives the API config, events and storage key. */
+export type ReportId = "peak" | "bfcm";
+
 /** What opened the dialog — sent with the lead and on `peak_form_open`. */
 export type PeakTrigger =
   | "hero"
@@ -76,6 +79,9 @@ export type PeakTrigger =
   | "flip_card"
   | "insights_button"
   | "faq_button"
+  | "gap_link"
+  | "second_carrier_lock"
+  | "playbook_lock"
   | "sticky";
 
 export type PeakUtms = {
@@ -110,8 +116,10 @@ export type PeakReportRequest = {
   /** Honeypot — must stay empty. */
   website?: string;
   context: {
+    report: ReportId;
     reportEdition: string;
-    curveTab: CurveTabKey;
+    /** /peak only. */
+    curveTab?: CurveTabKey;
     trigger: PeakTrigger;
     cardId?: string;
     pagePath: string;

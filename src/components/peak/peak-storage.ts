@@ -1,4 +1,4 @@
-import type { PeakUtms } from "./peak-types";
+import type { PeakUtms, ReportId } from "./peak-types";
 
 /**
  * Client-side helpers for the /peak gate. Every storage access is wrapped in
@@ -7,6 +7,11 @@ import type { PeakUtms } from "./peak-types";
 
 const KEY_PREFIX = "itd_peak_report_";
 const key = (edition: string) => `${KEY_PREFIX}${edition}`;
+
+/** Unlocks are per report AND edition. Peak keeps its original key so existing unlocks hold. */
+export function unlockId(report: ReportId, edition: string): string {
+  return report === "peak" ? edition : `${report}_${edition}`;
+}
 
 const listeners = new Set<() => void>();
 

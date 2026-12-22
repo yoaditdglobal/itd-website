@@ -59,6 +59,15 @@ report lead" email; customers ("Yes, I'm a customer") → webhook only
 to `PEAK_AM_NOTIFY_EMAIL`. Both get the report email. The PDF under `/reports/*` is
 `X-Robots-Tag: noindex` (netlify.toml) so it can't rank and bypass the page.
 
+### BFCM report (`/bfcm`)
+
+Same gate, endpoint and events with a `bfcm_` prefix (`bfcm_form_open`,
+`bfcm_form_start`, `bfcm_report_download`, `bfcm_card_flip`) and
+`form_name` / `lead_source` = `bfcm_report`. No curve events or `curve_tab`. Extra
+`trigger` values: `gap_link`, `second_carrier_lock`, `playbook_lock`. Content lives in
+`src/lib/bfcm-config.ts`. Leads use Peak's Make scenario and Google Sheet, told apart by
+`leadSource: "BFCM Report"` and `reportEdition: "BFCM 2026"`.
+
 **GA4 admin to-do (can't be done from code):** register `curve_tab`, `trigger`,
 `report_edition`, `tab`, `card_id` and `customer` as event-scoped custom dimensions;
 confirm the `CE - generate_lead` GTM trigger passes the new params; do NOT mark any

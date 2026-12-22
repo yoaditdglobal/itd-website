@@ -12,6 +12,7 @@ type Props = {
   variant?: Variant;
   className?: string;
   children: ReactNode;
+  "aria-label"?: string;
   /** Extra attributes (e.g. data-peak-faq-cta for the sticky bar's observer). */
   [data: `data-${string}`]: string | boolean | undefined;
 };

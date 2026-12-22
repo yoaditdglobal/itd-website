@@ -60,6 +60,7 @@ export const ROUTES = [
   { path: "/", priority: 1.0, changeFrequency: "weekly" as const },
   { path: "/connexx", priority: 0.95, changeFrequency: "weekly" as const },
   { path: "/peak", priority: 0.7, changeFrequency: "monthly" as const },
+  { path: "/bfcm", priority: 0.7, changeFrequency: "monthly" as const },
 
   // Solutions
   { path: "/solutions/enterprise", priority: 0.9, changeFrequency: "monthly" as const },

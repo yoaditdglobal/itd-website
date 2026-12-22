@@ -3,7 +3,7 @@ import ScrollReveal from "@/components/animations/ScrollReveal";
 import ClosingCTA from "@/components/sections/ClosingCTA";
 import { buildMetadata } from "@/lib/metadata";
 import { JsonLd, breadcrumbSchema, itemListSchema } from "@/components/seo/JsonLd";
-import { ArrowRight, BookOpen, BookMarked, Newspaper, LifeBuoy, TrendingUp } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, BookMarked, Newspaper, LifeBuoy, TrendingUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export const metadata = buildMetadata({
@@ -39,6 +39,14 @@ const sections: ResourceSection[] = [
     description:
       "Operator guides on UK shipping, customs, Far East imports, freight, and marketplace fulfilment. Plain English, no fluff.",
     meta: "In-depth guides for operators",
+  },
+  {
+    name: "BFCM 2026 report",
+    href: "/bfcm",
+    icon: BarChart3,
+    description:
+      "What multi-carrier shippers did differently over Black Friday and Cyber Monday. Drawn from over 2 million parcels sent by more than 700 UK shippers.",
+    meta: "Free download",
   },
   {
     name: "Peak report",

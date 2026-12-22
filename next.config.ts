@@ -62,6 +62,7 @@ const nextConfig: NextConfig = {
     return [
       // Long-form alias for the Peak report landing page.
       { source: "/resources/peak-report", destination: "/peak", permanent: true },
+      { source: "/resources/bfcm-report", destination: "/bfcm", permanent: true },
       // The Carrier updates sub-listing was folded into the category page
       // (topics cards link straight to articles).
       {

@@ -27,6 +27,17 @@ type Guide = {
 
 const guides: Guide[] = [
   {
+    slug: "bfcm-report",
+    href: "/bfcm",
+    cta: "Get the report",
+    title: "BFCM 2026 report: what multi-carrier shippers did differently",
+    summary:
+      "Who held on to their volume over Black Friday and Cyber Monday, how marketplaces shifted, and four moves for peak 2027. Built from over 2 million parcels.",
+    category: "Report",
+    readingTime: "Free download",
+    updated: "December 2026",
+  },
+  {
     slug: "peak-report",
     href: "/peak",
     cta: "Get the report",

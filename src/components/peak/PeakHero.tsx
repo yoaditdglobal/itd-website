@@ -1,7 +1,9 @@
 import PeakDownloadButton from "./PeakDownloadButton";
 import PeakCoverTilt from "./PeakCoverTilt";
+import type { ReportId } from "./peak-types";
 
 type Props = {
+  report?: ReportId;
   eyebrow: string;
   h1: string;
   sub: string;
@@ -36,12 +38,12 @@ function Waves() {
  * carries it up behind the floating nav with no seam; the decorative layers
  * are pulled up by --nav-h as well.
  */
-export default function PeakHero({ eyebrow, h1, sub, buttonLabel, coverSrc, coverAlt }: Props) {
+export default function PeakHero({ report = "peak", eyebrow, h1, sub, buttonLabel, coverSrc, coverAlt }: Props) {
   return (
     <section
       data-hero-tone="dark"
       data-peak-hero
-      data-analytics-location="peak_hero"
+      data-analytics-location={`${report}_hero`}
       className="peak-hero bleed-nav relative overflow-hidden"
     >
       <div className="peak-hero__bg" aria-hidden>

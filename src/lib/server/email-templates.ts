@@ -233,25 +233,27 @@ export function supportAckText(d: { fullName: string; ticketId: string; issueSum
   ].join("\n");
 }
 
-// ── Peak report (/peak) ──────────────────────────────────────────────────────
+// ── Gated reports (/peak, /bfcm) ──────────────────────────────────────────────────────
 
 export interface PeakReportAckFields {
   firstName?: string;
-  /** Report edition, e.g. "2026". */
-  year: string;
+  /** Report name and edition, e.g. "Peak 2026". */
+  title: string;
+  /** One sentence on what the report covers. */
+  summary: string;
   /** Absolute URL of the PDF. */
   reportUrl: string;
 }
 
-/** Report delivery email sent to a /peak form submitter (prospect or customer). */
+/** Report delivery email sent to a /peak or /bfcm form submitter (prospect or customer). */
 export function peakReportAckHtml(d: PeakReportAckFields): string {
   const hi = d.firstName?.trim() ? `Hi ${esc(d.firstName.trim())},` : "Hi,";
-  const year = esc(d.year);
+  const title = esc(d.title);
   const url = esc(d.reportUrl);
-  const body = `              <h1 style="margin:0 0 16px;font-family:${FONT};font-size:25px;line-height:1.25;font-weight:700">Your Peak ${year} report</h1>
+  const body = `              <h1 style="margin:0 0 16px;font-family:${FONT};font-size:25px;line-height:1.25;font-weight:700">Your ${title} report</h1>
               <p style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">${hi}</p>
               <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
-                Here&rsquo;s your <a href="${url}" style="color:#1d3fb8;font-weight:600;text-decoration:underline">Peak ${year} report</a>. It covers last peak week by week, with what each spike means for your courier plan.
+                Here&rsquo;s your <a href="${url}" style="color:#1d3fb8;font-weight:600;text-decoration:underline">${title} report</a>. ${esc(d.summary)}
               </p>
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0">
                 <tr>
@@ -268,7 +270,7 @@ export function peakReportAckHtml(d: PeakReportAckFields): string {
               </p>`;
 
   return emailShell({
-    preheader: `Your Peak ${d.year} report is ready to download.`,
+    preheader: `Your ${d.title} report is ready to download.`,
     body,
   });
 }
@@ -279,8 +281,8 @@ export function peakReportAckText(d: PeakReportAckFields): string {
   return [
     hi,
     "",
-    `Here's your Peak ${d.year} report: ${d.reportUrl}`,
-    "It covers last peak week by week, with what each spike means for your courier plan.",
+    `Here's your ${d.title} report: ${d.reportUrl}`,
+    d.summary,
     "",
     "If you'd like to talk your plan through, reply to this email and our team will pick it up.",
     "",

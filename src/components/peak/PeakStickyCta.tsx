@@ -13,7 +13,7 @@ import { usePeakGate } from "./PeakProvider";
  * open or the FAQ download button is on screen.
  */
 export default function PeakStickyCta({ label }: { label: string }) {
-  const { dialogOpen } = usePeakGate();
+  const { dialogOpen, report } = usePeakGate();
   const [mounted, setMounted] = useState(false);
   const [heroVisible, setHeroVisible] = useState(true);
   const [faqCtaVisible, setFaqCtaVisible] = useState(false);
@@ -48,7 +48,7 @@ export default function PeakStickyCta({ label }: { label: string }) {
   return createPortal(
     <div
       className={`peak-tokens peak-sticky${visible ? " is-visible" : ""}`}
-      data-analytics-location="peak_sticky"
+      data-analytics-location={`${report}_sticky`}
       aria-hidden={!visible}
     >
       <PeakDownloadButton trigger="sticky" variant="yellow" className="w-full">

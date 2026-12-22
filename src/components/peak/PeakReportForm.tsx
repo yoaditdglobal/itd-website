@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { FloatingLabelInput } from "@/components/ui/FloatingLabelInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LEAD_EVENT, leadParams } from "@/lib/analytics";
-import { isFreeMail, setUnlocked } from "./peak-storage";
+import { isFreeMail, setUnlocked, unlockId } from "./peak-storage";
 import type {
   CurveTabKey,
   PeakDialogCopy,
@@ -14,6 +14,7 @@ import type {
   PeakReportResponse,
   PeakTrigger,
   PeakUtms,
+  ReportId,
 } from "./peak-types";
 
 type Field = "firstName" | "lastName" | "email" | "company" | "companyWebsite" | "weeklyVolume";
@@ -96,6 +97,7 @@ function validate(v: FormValues): Partial<Record<Field, string>> {
 type Props = {
   state: FormState;
   setState: Dispatch<SetStateAction<FormState>>;
+  report: ReportId;
   edition: string;
   trigger: PeakTrigger;
   cardId?: string;
@@ -112,6 +114,7 @@ type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
 export default function PeakReportForm({
   state,
   setState,
+  report,
   edition,
   trigger,
   cardId,
@@ -174,8 +177,9 @@ export default function PeakReportForm({
       marketingOptIn: values.marketingOptIn,
       website: values.website,
       context: {
+        report,
         reportEdition: edition,
-        curveTab,
+        curveTab: report === "peak" ? curveTab : undefined,
         trigger,
         cardId,
         pagePath,
@@ -202,16 +206,16 @@ export default function PeakReportForm({
       w.dataLayer = w.dataLayer || [];
       w.dataLayer.push({
         event: LEAD_EVENT,
-        form_name: "peak_report",
-        ...leadParams("peak_report", {
+        form_name: `${report}_report`,
+        ...leadParams(`${report}_report`, {
           weekly_volume: values.weeklyVolume,
-          curve_tab: curveTab,
+          ...(report === "peak" ? { curve_tab: curveTab } : {}),
           trigger,
           report_edition: edition,
         }),
       });
 
-      setUnlocked(edition);
+      setUnlocked(unlockId(report, edition));
       onSuccess(reportUrl);
       setState((s) => ({ ...s, status: "success", reportUrl }));
     } catch {
@@ -233,7 +237,7 @@ export default function PeakReportForm({
         >
           {copy.successButton}
         </a>
-        <Link href="/contact?source=peak" className="peak-link peak-form__secondary">
+        <Link href={`/contact?source=${report}`} className="peak-link peak-form__secondary">
           {copy.successSecondary}
         </Link>
       </div>
@@ -356,7 +360,7 @@ export default function PeakReportForm({
       {serverError && (
         <p role="alert" id={fid("error")} className="peak-form__server-error text-body-sm">
           Something went wrong on our side. Try again, or{" "}
-          <Link href="/contact?source=peak" className="underline underline-offset-2">
+          <Link href={`/contact?source=${report}`} className="underline underline-offset-2">
             contact us
           </Link>{" "}
           and we&rsquo;ll send it over.

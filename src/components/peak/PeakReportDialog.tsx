@@ -14,11 +14,12 @@ import {
 } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import PeakReportForm, { emptyValues, type FormState } from "./PeakReportForm";
-import type { CurveTabKey, PeakDialogCopy, PeakTrigger, PeakUtms } from "./peak-types";
+import type { CurveTabKey, PeakDialogCopy, PeakTrigger, PeakUtms, ReportId } from "./peak-types";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  report: ReportId;
   edition: string;
   trigger: PeakTrigger;
   cardId?: string;
@@ -46,6 +47,7 @@ type Props = {
 export default function PeakReportDialog({
   open,
   onOpenChange,
+  report,
   edition,
   trigger,
   cardId,
@@ -68,7 +70,7 @@ export default function PeakReportDialog({
   const onFirstInteraction = () => {
     if (startedRef.current) return;
     startedRef.current = true;
-    track("peak_form_start", { trigger });
+    track(`${report}_form_start`, { trigger });
   };
 
   return (
@@ -77,7 +79,7 @@ export default function PeakReportDialog({
         <DialogOverlay className="peak-dialog__overlay" />
         <DialogPrimitive.Content
           className="peak-tokens peak-dialog"
-          data-analytics-location="peak_form"
+          data-analytics-location={`${report}_form`}
           onOpenAutoFocus={(e) => {
             // Land on the title, not the first input (no keyboard pop on mobile).
             e.preventDefault();
@@ -132,6 +134,7 @@ export default function PeakReportDialog({
             <PeakReportForm
               state={form}
               setState={setForm}
+              report={report}
               edition={edition}
               trigger={trigger}
               cardId={cardId}
