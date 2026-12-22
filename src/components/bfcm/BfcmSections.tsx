@@ -1,8 +1,9 @@
-import { Lock, Package } from "lucide-react";
+import { Lock } from "lucide-react";
 import PeakCoverTilt from "@/components/peak/PeakCoverTilt";
 import PeakDownloadButton from "@/components/peak/PeakDownloadButton";
 import type { BFCM } from "@/lib/bfcm-config";
 import BfcmInView from "./BfcmInView";
+import BfcmRace from "./BfcmRace";
 
 /**
  * Full-width, colour-blocked sections for /bfcm. Locked items receive a label
@@ -72,10 +73,7 @@ export function BfcmMarket({ market }: { market: typeof BFCM.market }) {
   );
 }
 
-/** Right edge of the race track (single-carrier = 100). */
-const TRACK_MAX = 135;
-
-/** The headline finding as a race: same start line, one lane runs further. */
+/** The headline finding as a race; the visitor switches between periods. */
 export function BfcmGap({ gap }: { gap: typeof BFCM.gap }) {
   return (
     <section className="bfcm-gap" data-analytics-location="bfcm_gap">
@@ -85,30 +83,7 @@ export function BfcmGap({ gap }: { gap: typeof BFCM.gap }) {
           <h2 className="bfcm-h2">{gap.heading}</h2>
           <p className="text-body-lg">{gap.body}</p>
         </div>
-        <BfcmInView className="bfcm-race">
-          {gap.periods.map((p) => (
-            <div
-              key={p.label}
-              role="img"
-              aria-label={`${p.label}: multi-carrier shippers kept ${p.lead}% more volume than single-carrier shippers.`}
-            >
-              <p className="text-heading-lg bfcm-race__label">{p.label}</p>
-              <div className="bfcm-race__lane bfcm-race__lane--one" style={{ width: `${(100 / TRACK_MAX) * 100}%` }}>
-                <span className="text-label">One carrier</span>
-                <Package aria-hidden />
-              </div>
-              <div
-                className="bfcm-race__lane bfcm-race__lane--two"
-                style={{ width: `${((100 + p.lead) / TRACK_MAX) * 100}%` }}
-              >
-                <span className="text-label">Two or more</span>
-                <span className="bfcm-race__lead" style={{ width: `${(p.lead / (100 + p.lead)) * 100}%` }}>
-                  +{p.lead}%
-                </span>
-              </div>
-            </div>
-          ))}
-        </BfcmInView>
+        <BfcmRace periods={gap.periods} label={gap.eyebrow} />
         <div className="bfcm-gap__foot">
           <PeakDownloadButton trigger="gap_link" variant="inline">
             {gap.link}
