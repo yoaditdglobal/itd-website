@@ -633,7 +633,8 @@ nav[data-nav-theme="light"] .font-display[aria-current="page"] {
   transition: opacity 70ms ease, visibility 0s 70ms;
 }
 .nav-panel-body[data-current] {
-  visibility: visible;
+  /* inherit, not visible: a closed panel must stay out of the tab order. */
+  visibility: inherit;
   opacity: 1;
   transition: opacity 200ms ease;
 }
