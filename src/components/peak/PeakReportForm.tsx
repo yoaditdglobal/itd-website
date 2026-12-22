@@ -157,8 +157,7 @@ export default function PeakReportForm({
   //    flagged as they go.
   // An error clears the moment the value becomes valid.
   const firstInvalid = FIELD_ORDER.find((f) => errors[f]);
-  const showError = (f: Field) =>
-    Boolean(errors[f]) && (touched[f] || (state.submitAttempt > 0 && f === firstInvalid));
+  const showError = (f: Field) => Boolean(errors[f]) && Boolean(touched[f]);
 
   useEffect(() => {
     if (status === "success") successRef.current?.focus();
@@ -180,7 +179,13 @@ export default function PeakReportForm({
     if (status === "submitting") return;
     setServerError(false);
     if (Object.keys(errors).length > 0) {
-      setState((s) => ({ ...s, submitAttempt: s.submitAttempt + 1 }));
+      // Flag only that first field: the red must not hop to the next empty
+      // field while the visitor is still working down the form.
+      setState((s) => ({
+        ...s,
+        submitAttempt: s.submitAttempt + 1,
+        touched: firstInvalid ? { ...s.touched, [firstInvalid]: true } : s.touched,
+      }));
       // Quietly take the user to the first field that needs attention instead of
       // raising an alarming error summary above the form.
       if (firstInvalid) {
