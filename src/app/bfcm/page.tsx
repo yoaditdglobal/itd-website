@@ -5,9 +5,16 @@ import { getIntegrationsByType } from "@/lib/data";
 import { BFCM } from "@/lib/bfcm-config";
 import PeakProvider from "@/components/peak/PeakProvider";
 import PeakFlipCards from "@/components/peak/PeakFlipCards";
-import PeakTalkBand from "@/components/peak/PeakTalkBand";
 import PeakDownloadButton from "@/components/peak/PeakDownloadButton";
-import { BfcmGap, BfcmHero, BfcmMarket, BfcmPlaybook, BfcmSecondCarrier } from "@/components/bfcm/BfcmSections";
+import {
+  BfcmDownload,
+  BfcmGap,
+  BfcmHero,
+  BfcmMarket,
+  BfcmPlaybook,
+  BfcmSecondCarrier,
+  BfcmTalk,
+} from "@/components/bfcm/BfcmSections";
 import "@/components/peak/peak.css";
 import "@/components/bfcm/bfcm.css";
 
@@ -25,7 +32,8 @@ const CRUMBS = [
 ];
 
 export default function BfcmPage() {
-  const courierCount = getIntegrationsByType("carrier").length;
+  const couriers = getIntegrationsByType("carrier").map(({ id, name, logo }) => ({ id, name, logo }));
+  const coverAlt = `Cover of the ITD Global BFCM ${BFCM.edition} report`;
 
   return (
     <>
@@ -44,7 +52,7 @@ export default function BfcmPage() {
             hero={BFCM.hero}
             buttonLabel={BFCM.downloadLabel}
             coverSrc={BFCM.coverImage}
-            coverAlt={`Cover of the ITD Global BFCM ${BFCM.edition} report`}
+            coverAlt={coverAlt}
           />
 
           {/* Open: market context, then the headline finding */}
@@ -62,20 +70,23 @@ export default function BfcmPage() {
                 backLink={BFCM.flipCards.backLink}
                 label={BFCM.flipCards.heading}
               />
+              <p className="text-caption bfcm-cards__foot">{BFCM.flipCards.footnote}</p>
             </div>
           </section>
 
           {/* Locked: one move open, three in the report */}
-          <BfcmPlaybook playbook={BFCM.playbook} buttonLabel={BFCM.downloadLabel} />
+          <BfcmPlaybook playbook={BFCM.playbook} />
 
-          <PeakTalkBand
-            report="bfcm"
-            h2={BFCM.talk.h2}
-            body={BFCM.talk.body}
-            courierCount={courierCount}
-            buttonLabel={BFCM.talk.button}
-            customerLine={BFCM.talk.customerLink}
+          <BfcmDownload
+            download={BFCM.download}
+            inside={BFCM.dialog.inside}
+            insideHeading={BFCM.dialog.insideHeading}
+            buttonLabel={BFCM.downloadLabel}
+            coverSrc={BFCM.coverImage}
+            coverAlt={coverAlt}
           />
+
+          <BfcmTalk talk={BFCM.talk} couriers={couriers} />
 
           <div className="bg-bg-secondary" data-analytics-location="bfcm_faq">
             <FaqSection items={[...BFCM.faq]} heading="FAQ" />

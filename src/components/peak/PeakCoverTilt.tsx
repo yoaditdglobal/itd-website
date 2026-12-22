@@ -46,7 +46,7 @@ export default function PeakCoverTilt({ src, alt }: { src: string; alt: string }
       }
     >
       <div className="peak-cover__page" aria-hidden />
-      <PeakDownloadButton trigger="hero_cover" variant="unstyled" className="peak-cover__front">
+      <PeakDownloadButton trigger="hero_cover" variant="unstyled" className="peak-cover__front" aria-label={`Download the report. ${alt}`}>
         <Image
           src={src}
           alt={alt}

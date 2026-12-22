@@ -10,19 +10,20 @@ import { usePeakGate } from "./PeakProvider";
  * animation leaves a persistent `transform` on the page wrapper, which would
  * make a `position: fixed` element inside it pin to the wrapper, not the
  * viewport. Appears once the hero has scrolled out; hides while the dialog is
- * open or the FAQ download button is on screen.
+ * open or an in-page download button (data-peak-faq-cta,
+ * data-peak-hide-sticky) is on screen.
  */
 export default function PeakStickyCta({ label }: { label: string }) {
   const { dialogOpen, report } = usePeakGate();
   const [mounted, setMounted] = useState(false);
   const [heroVisible, setHeroVisible] = useState(true);
-  const [faqCtaVisible, setFaqCtaVisible] = useState(false);
+  const [ctaVisible, setCtaVisible] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     if (typeof IntersectionObserver === "undefined") return;
     const hero = document.querySelector("[data-peak-hero]");
-    const faqCta = document.querySelector("[data-peak-faq-cta]");
+    const ctas = document.querySelectorAll("[data-peak-faq-cta], [data-peak-hide-sticky]");
     const observers: IntersectionObserver[] = [];
     if (hero) {
       const io = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), {
@@ -31,11 +32,16 @@ export default function PeakStickyCta({ label }: { label: string }) {
       io.observe(hero);
       observers.push(io);
     }
-    if (faqCta) {
-      const io = new IntersectionObserver(([e]) => setFaqCtaVisible(e.isIntersecting), {
-        threshold: 0,
+    if (ctas.length) {
+      const onScreen = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) onScreen.add(e.target);
+          else onScreen.delete(e.target);
+        }
+        setCtaVisible(onScreen.size > 0);
       });
-      io.observe(faqCta);
+      ctas.forEach((el) => io.observe(el));
       observers.push(io);
     }
     return () => observers.forEach((o) => o.disconnect());
@@ -43,7 +49,7 @@ export default function PeakStickyCta({ label }: { label: string }) {
 
   if (!mounted) return null;
 
-  const visible = !heroVisible && !faqCtaVisible && !dialogOpen;
+  const visible = !heroVisible && !ctaVisible && !dialogOpen;
 
   return createPortal(
     <div

@@ -41,7 +41,7 @@ export default function BfcmRace({ periods, label }: Props) {
           timer.current = window.setTimeout(() => setActive(last), HOLD_MS);
         }
       },
-      { rootMargin: "0px 0px -18% 0px" },
+      { rootMargin: "0px 0px -10% 0px" },
     );
     io.observe(el);
     return () => {

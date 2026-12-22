@@ -48,7 +48,7 @@ can segment them. Customers additionally fire `peak_customer_download`.
 | `peak_card_flip` | question card flipped to its answer | `card_id` (`monday` \| `first-scan` \| `returns`) |
 
 `trigger` values: `hero`, `hero_cover`, `curve_lock`, `flip_card`,
-`insights_button`, `faq_button`, `sticky`. Section `data-analytics-location`s for
+`insights_button`, `download_section` (/bfcm), `faq_button`, `sticky`. Section `data-analytics-location`s for
 `cta_click`: `peak_hero`, `peak_insights`, `peak_talk`, `peak_faq`, `peak_form`,
 `peak_sticky`.
 

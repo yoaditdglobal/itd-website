@@ -78,6 +78,7 @@ export type PeakTrigger =
   | "curve_lock"
   | "flip_card"
   | "insights_button"
+  | "download_section"
   | "faq_button"
   | "gap_link"
   | "second_carrier_lock"

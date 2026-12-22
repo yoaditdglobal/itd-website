@@ -23,7 +23,7 @@ export default function BfcmInView({ children, className }: { children: ReactNod
         el.dataset.anim = "go";
         io.disconnect();
       },
-      { rootMargin: "0px 0px -18% 0px" },
+      { rootMargin: "0px 0px -8% 0px" },
     );
     io.observe(el);
     return () => {

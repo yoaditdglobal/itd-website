@@ -1,7 +1,10 @@
-import { Lock } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Check, Download, Lock } from "lucide-react";
 import PeakCoverTilt from "@/components/peak/PeakCoverTilt";
 import PeakDownloadButton from "@/components/peak/PeakDownloadButton";
 import type { BFCM } from "@/lib/bfcm-config";
+import { CONNEXX_SUPPORT_URL } from "@/lib/site-config";
 import BfcmInView from "./BfcmInView";
 import BfcmRace from "./BfcmRace";
 
@@ -95,7 +98,13 @@ export function BfcmGap({ gap }: { gap: typeof BFCM.gap }) {
   );
 }
 
-/** Numbers that step up in size, then a locked third. Its size is not to scale. */
+/** Bar heights per percentage point, as a share of the plot height. */
+const PLOT_MAX = 26;
+
+/**
+ * Teaser chart: two real bars, then a locked one that fills the plot. The
+ * locked bar's height is fixed in CSS and carries no information.
+ */
 export function BfcmSecondCarrier({ data }: { data: typeof BFCM.secondCarrier }) {
   return (
     <section className="bfcm-second" data-analytics-location="bfcm_second_carrier">
@@ -108,24 +117,29 @@ export function BfcmSecondCarrier({ data }: { data: typeof BFCM.secondCarrier })
         <BfcmInView>
           <ul className="bfcm-days">
             {data.bars.map((b) => (
-              <li key={b.label}>
-                <span className="bfcm-days__num">{b.value}%</span>
-                <span className="text-heading-lg">{b.label}</span>
+              <li key={b.label} className="bfcm-days__col">
+                <span className="bfcm-days__bar" style={{ height: `${(b.value / PLOT_MAX) * 100}%` }}>
+                  <span className="bfcm-days__num">{b.value}%</span>
+                </span>
+                <span className="bfcm-days__label">{b.label}</span>
               </li>
             ))}
-            <li className="bfcm-days__locked">
-              <span className="bfcm-days__num" aria-hidden>
-                ?%
-              </span>
-              <span className="text-heading-lg">{data.lockedLabel}</span>
+            <li className="bfcm-days__col">
               <PeakDownloadButton
                 trigger="second_carrier_lock"
                 variant="unstyled"
-                className="bfcm-lock bfcm-days__lock"
-                aria-label={`${data.lockedLabel}: ${data.lockLabel}`}
+                className="bfcm-days__bar bfcm-days__bar--locked"
+                unlockedLabel={data.unlockedLabel}
+                aria-label={`${data.lockedLabel}: ${data.lockLabel.toLowerCase()} the figure in the report`}
               >
-                <Lock aria-hidden /> {data.lockLabel}
+                <span className="bfcm-days__num" aria-hidden>
+                  ?%
+                </span>
+                <span className="bfcm-lock">
+                  <Lock aria-hidden /> {data.lockLabel}
+                </span>
               </PeakDownloadButton>
+              <span className="bfcm-days__label">{data.lockedLabel}</span>
             </li>
           </ul>
         </BfcmInView>
@@ -135,7 +149,7 @@ export function BfcmSecondCarrier({ data }: { data: typeof BFCM.secondCarrier })
   );
 }
 
-export function BfcmPlaybook({ playbook, buttonLabel }: { playbook: typeof BFCM.playbook; buttonLabel: string }) {
+export function BfcmPlaybook({ playbook }: { playbook: typeof BFCM.playbook }) {
   return (
     <section className="bfcm-playbook" data-analytics-location="bfcm_playbook">
       <div className="bfcm-wrap bfcm-gap__head">
@@ -164,7 +178,8 @@ export function BfcmPlaybook({ playbook, buttonLabel }: { playbook: typeof BFCM.
                   trigger="playbook_lock"
                   cardId={`move-${i + 2}`}
                   variant="unstyled"
-                  className="bfcm-lock bfcm-move__lock"
+                  className="bfcm-lock bfcm-lock--quiet"
+                  unlockedLabel={playbook.unlockedLabel}
                   aria-label={`Move ${i + 2}, ${topic}: ${playbook.lockLabel}`}
                 >
                   <Lock aria-hidden /> {playbook.lockLabel}
@@ -174,11 +189,85 @@ export function BfcmPlaybook({ playbook, buttonLabel }: { playbook: typeof BFCM.
           </li>
         ))}
       </ol>
-      <div className="bfcm-wrap bfcm-playbook__close">
-        <p className="text-body-lg">{playbook.closingLine}</p>
-        <PeakDownloadButton trigger="insights_button" variant="yellow" className="peak-btn--lg">
-          {buttonLabel}
-        </PeakDownloadButton>
+    </section>
+  );
+}
+
+type DownloadProps = {
+  download: typeof BFCM.download;
+  inside: readonly string[];
+  insideHeading: string;
+  buttonLabel: string;
+  coverSrc: string;
+  coverAlt: string;
+};
+
+/** The main call to action, on its own light ground between two navy sections. */
+export function BfcmDownload({ download, inside, insideHeading, buttonLabel, coverSrc, coverAlt }: DownloadProps) {
+  return (
+    <section className="bfcm-download" data-analytics-location="bfcm_download">
+      <div className="bfcm-wrap bfcm-download__grid">
+        <div className="bfcm-download__cover">
+          <Image src={coverSrc} alt={coverAlt} width={720} height={509} quality={90} sizes="(min-width: 1024px) 640px, 90vw" />
+        </div>
+        <div>
+          <h2 className="bfcm-h2">{download.h2}</h2>
+          <p className="text-body-lg bfcm-download__body">{download.body}</p>
+          <p className="text-eyebrow bfcm-download__eyebrow">{insideHeading}</p>
+          <ul className="bfcm-download__list">
+            {inside.map((line) => (
+              <li key={line}>
+                <Check aria-hidden /> {line}
+              </li>
+            ))}
+          </ul>
+          <PeakDownloadButton
+            trigger="download_section"
+            variant="unstyled"
+            className="bfcm-btn bfcm-btn--main"
+            data-peak-hide-sticky="true"
+          >
+            {buttonLabel} <Download aria-hidden />
+          </PeakDownloadButton>
+          <p className="text-body-sm bfcm-download__note">{download.note}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type TalkProps = { talk: typeof BFCM.talk; couriers: { id: string; name: string; logo?: string }[] };
+
+/** Second carrier pitch: copy on the left, the courier network on the right. */
+export function BfcmTalk({ talk, couriers }: TalkProps) {
+  const linkText = "Get Support in Connexx";
+  const [before, after] = talk.customerLink.split(linkText);
+  return (
+    <section className="bfcm-talk" data-analytics-location="bfcm_talk">
+      <div className="bfcm-wrap bfcm-talk__grid">
+        <div>
+          <h2 className="bfcm-h2">{talk.h2}</h2>
+          <p className="text-body-lg bfcm-talk__body">
+            {talk.body.replace("{courierCount}", String(couriers.length))}
+          </p>
+          <Link href="/contact?source=bfcm" className="bfcm-btn">
+            {talk.button} <ArrowRight aria-hidden />
+          </Link>
+          <p className="text-body-sm bfcm-talk__support">
+            {before}
+            <a href={CONNEXX_SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+              {linkText}
+            </a>
+            {after}
+          </p>
+        </div>
+        <ul className="bfcm-talk__logos" aria-label="Couriers on Connexx">
+          {couriers.map((c) => (
+            <li key={c.id}>
+              {c.logo ? <Image src={c.logo} alt={c.name} width={96} height={96} /> : <span>{c.name}</span>}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

@@ -30,7 +30,7 @@ export const BFCM = {
   },
 
   market: {
-    h2: "A record weekend that passed some retailers by",
+    h2: "A record weekend, but a weaker Black Friday for some",
     intro:
       "Shoppers spent more online than ever this Black Friday to Cyber Monday. Established retailers still had a weaker Black Friday than last year.",
     stats: [
@@ -62,14 +62,17 @@ export const BFCM = {
       { label: "Black Friday", value: 17 },
     ],
     lockedLabel: "Cyber Monday",
-    lockLabel: "In the report",
-    footnote: "Multi-carrier shippers, peak 2025 and 2026 combined.",
+    lockLabel: "Unlock",
+    unlockedLabel: "See it",
+    footnote: "Multi-carrier shippers, peak 2025 and 2026 combined. The Cyber Monday bar is not to scale.",
   },
 
   flipCards: {
     heading: "Three things peak 2026 settled",
     backEyebrow: "The short answer",
     backLink: "Get the report",
+    footnote:
+      "Tracking covered more parcels in 2026 than in 2025, and shippers who add channels are often growing already. Both may explain part of these gains.",
     cards: [
       {
         id: "marketplace",
@@ -99,7 +102,14 @@ export const BFCM = {
     /** Topic only — the move itself stays in the report. */
     locked: ["Getting orders to a label", "Where you sell", "Delivery choice at checkout"],
     lockLabel: "In the report",
-    closingLine: "Each one is easier to make in a quiet month than in November.",
+    unlockedLabel: "Open the report",
+  },
+
+  /** The page's main call to action. Its list is dialog.inside. */
+  download: {
+    h2: "Get the full BFCM report",
+    body: "15 pages on what UK shippers did differently at peak. The four moves are easier to make in a quiet month than in November.",
+    note: "Free to download. You don't need to be an ITD customer.",
   },
 
   talk: {
