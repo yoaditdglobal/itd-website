@@ -6,7 +6,7 @@ import ClosingCTA from "@/components/sections/ClosingCTA";
 import CarrierOrbit from "@/components/sections/CarrierOrbit"; // client component
 import HeroBackdrop from "@/components/ui/HeroBackdrop";
 import { AboutSplit, FeatureGrid, ServicesList } from "@/components/sections/DetailSections";
-import { JsonLd, serviceSchema, breadcrumbSchema } from "@/components/seo/JsonLd";
+import { JsonLd, serviceSchema, breadcrumbSchema, faqSchema } from "@/components/seo/JsonLd";
 import { REGION_THEMES, brandGlow } from "@/lib/page-themes";
 import type { LucideIcon } from "lucide-react";
 
@@ -45,6 +45,8 @@ export interface CarrierPageProps {
    *  until play. Display width is capped (max-w-xl) so low-res sources stay
    *  acceptable. */
   video?: CarrierVideo;
+  /** Optional FAQ rendered before the closing CTA, with FAQPage JSON-LD. */
+  faqs?: { question: string; answer: string }[];
 }
 
 export default function CarrierPage({
@@ -60,6 +62,7 @@ export default function CarrierPage({
   features,
   about,
   video,
+  faqs,
 }: CarrierPageProps) {
   const realServices = services.filter(Boolean);
   // Identity: region colour (Domestic teal · International cobalt) + the
@@ -83,6 +86,7 @@ export default function CarrierPage({
               { name: "Carriers", path: "/integrations/carriers" },
               { name, path: `/integrations/carriers/${slug}` },
             ]),
+            ...(faqs && faqs.length > 0 ? [faqSchema(faqs)] : []),
           ]}
         />
       )}
@@ -186,6 +190,28 @@ export default function CarrierPage({
           services={realServices}
           theme={theme}
         />
+      )}
+
+      {faqs && faqs.length > 0 && (
+        <section id="faq" className="bg-bg-secondary py-16 md:py-20 scroll-mt-24">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <ScrollReveal>
+              <h2 className="text-display-lg text-text-primary mb-10 text-center">
+                {name} questions
+              </h2>
+            </ScrollReveal>
+            <div className="space-y-3">
+              {faqs.map((item) => (
+                <details key={item.question} className="group bg-white rounded-xl border border-border p-5">
+                  <summary className="cursor-pointer list-none">
+                    <span className="text-heading-sm text-text-primary">{item.question}</span>
+                  </summary>
+                  <p className="mt-3 text-body-sm text-text-secondary">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       )}
 
       <ClosingCTA
