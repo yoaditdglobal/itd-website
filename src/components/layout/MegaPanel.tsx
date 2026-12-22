@@ -322,7 +322,7 @@ function MegaPanelBody({ menu, current }: { menu: NavMenu; current: boolean }) {
 
       <div className="w-[320px] xl:w-[360px] shrink-0">
         {menu.stories ? (
-          <NavStoriesCard stories={menu.stories} />
+          <NavStoriesCard stories={menu.stories} active={current} />
         ) : (
           menu.promo && <NavPromoCard promo={menu.promo} />
         )}
