@@ -67,7 +67,7 @@ const MESSAGES: Record<Field, string> = {
   company: "Enter your company",
   companyWebsite: "Enter your company website",
   postcode: "Enter your postcode",
-  weeklyVolume: "Enter your weekly parcel volume",
+  weeklyVolume: "Enter your parcels per week",
 };
 
 const LABELS: Record<Field, string> = {
@@ -77,7 +77,8 @@ const LABELS: Record<Field, string> = {
   company: "Company",
   companyWebsite: "Company website",
   postcode: "Postcode",
-  weeklyVolume: "Weekly parcel volume",
+  // Short enough to sit on one line in the half-width mobile field.
+  weeklyVolume: "Parcels per week",
 };
 
 const FIELD_ORDER: Field[] = [
@@ -383,7 +384,7 @@ export default function PeakReportForm({
             onChange={(e) => set("weeklyVolume", e.target.value.replace(/[^\d]/g, ""))}
             onBlur={() => touch("weeklyVolume")}
             error={showError("weeklyVolume") ? errors.weeklyVolume : undefined}
-            hint={!showError("weeklyVolume") ? "Parcels per week — numbers only" : undefined}
+            hint={!showError("weeklyVolume") ? "Numbers only" : undefined}
           />
         </div>
 

@@ -47,7 +47,7 @@ export const FloatingLabelInput = forwardRef<HTMLInputElement, InputProps>(
         />
         <label
           htmlFor={inputId}
-          className={`pointer-events-none absolute left-3.5 origin-top-left transition-all duration-200 ease-out ${
+          className={`pointer-events-none absolute left-3.5 right-3.5 truncate origin-top-left transition-all duration-200 ease-out ${
             floated
               ? "top-2 text-[11px] font-medium tracking-wide"
               : "top-1/2 -translate-y-1/2 text-body-md"
