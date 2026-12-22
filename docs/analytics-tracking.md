@@ -75,6 +75,11 @@ them all, or the Lead arrives with a name and email only: `firstName` → First 
 Description, `leadSource` → Lead Source (not a fixed "Peak Report"). "BFCM Report" must
 exist in the Zoho Lead Source picklist.
 
+**BFCM is email-only.** The form does not unlock a download: the PDF is emailed
+(`delivery: "email"` in `/api/peak-report`), the page stays gated and the PDF path is not
+in the page. A download button appears only if the email could not be sent, so
+`bfcm_report_download` fires only in that fallback. Count BFCM leads on `generate_lead`.
+
 **GA4 admin to-do (can't be done from code):** register `curve_tab`, `trigger`,
 `report_edition`, `tab`, `card_id` and `customer` as event-scoped custom dimensions;
 confirm the `CE - generate_lead` GTM trigger passes the new params; do NOT mark any

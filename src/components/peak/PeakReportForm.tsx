@@ -14,6 +14,7 @@ import type {
   PeakReportResponse,
   PeakTrigger,
   PeakUtms,
+  ReportDelivery,
   ReportId,
 } from "./peak-types";
 
@@ -112,6 +113,7 @@ type Props = {
   state: FormState;
   setState: Dispatch<SetStateAction<FormState>>;
   report: ReportId;
+  delivery: ReportDelivery;
   edition: string;
   trigger: PeakTrigger;
   cardId?: string;
@@ -129,6 +131,7 @@ export default function PeakReportForm({
   state,
   setState,
   report,
+  delivery,
   edition,
   trigger,
   cardId,
@@ -213,7 +216,8 @@ export default function PeakReportForm({
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as PeakReportResponse;
-      const reportUrl = json.reportUrl;
+      const reportUrl = json.reportUrl ?? null;
+      if (delivery === "download" && !reportUrl) throw new Error("No report URL");
 
       // Lead conversion — pushed to the GTM dataLayer so existing GTM tags
       // receive it, like the contact form.
@@ -230,14 +234,28 @@ export default function PeakReportForm({
         }),
       });
 
-      setUnlocked(unlockId(report, edition));
-      onSuccess(reportUrl);
+      // Email-only reports stay gated on the page: the PDF goes to the inbox.
+      if (delivery === "download" && reportUrl) {
+        setUnlocked(unlockId(report, edition));
+        onSuccess(reportUrl);
+      }
       setState((s) => ({ ...s, status: "success", reportUrl }));
     } catch {
       setServerError(true);
       setState((s) => ({ ...s, status: "error" }));
     }
   };
+
+  if (status === "success" && !state.reportUrl) {
+    // Email delivery: nothing to download here, the report is in the inbox.
+    return (
+      <div className="peak-form__success" role="status">
+        <Link ref={successRef} href={`/contact?source=${report}`} className="peak-link peak-form__secondary">
+          {copy.successSecondary}
+        </Link>
+      </div>
+    );
+  }
 
   if (status === "success" && state.reportUrl) {
     return (

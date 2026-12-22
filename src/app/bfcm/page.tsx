@@ -42,8 +42,8 @@ export default function BfcmPage() {
       <div className="peak-skin peak-tokens bfcm-page">
         <PeakProvider
           report="bfcm"
+          delivery="email"
           edition={BFCM.edition}
-          reportPath={BFCM.reportPath}
           stickyLabel={BFCM.downloadLabel}
           images={{ cover: BFCM.coverImage, spread: BFCM.previewImage }}
           copy={{ ...BFCM.dialog, inside: [...BFCM.dialog.inside] }}

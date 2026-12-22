@@ -14,12 +14,20 @@ import {
 } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import PeakReportForm, { emptyValues, type FormState } from "./PeakReportForm";
-import type { CurveTabKey, PeakDialogCopy, PeakTrigger, PeakUtms, ReportId } from "./peak-types";
+import type {
+  CurveTabKey,
+  PeakDialogCopy,
+  PeakTrigger,
+  PeakUtms,
+  ReportDelivery,
+  ReportId,
+} from "./peak-types";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   report: ReportId;
+  delivery: ReportDelivery;
   edition: string;
   trigger: PeakTrigger;
   cardId?: string;
@@ -48,6 +56,7 @@ export default function PeakReportDialog({
   open,
   onOpenChange,
   report,
+  delivery,
   edition,
   trigger,
   cardId,
@@ -61,6 +70,12 @@ export default function PeakReportDialog({
 }: Props) {
   const [form, setForm] = useState<FormState>(() => emptyValues());
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Email delivery that had to fall back to a download gets its own line.
+  const successLine =
+    delivery === "email" && form.reportUrl && copy.successFallbackLine
+      ? copy.successFallbackLine
+      : copy.successLine.replace("{email}", form.values.email.trim());
   const startedRef = useRef(false);
 
   // `peak_form_start` fires once per open.
@@ -128,13 +143,14 @@ export default function PeakReportDialog({
               {form.status === "success" ? copy.successTitle : copy.title}
             </DialogTitle>
             <DialogDescription className="peak-dialog__sub text-body-md">
-              {form.status === "success" ? copy.successLine : copy.sub}
+              {form.status === "success" ? successLine : copy.sub}
             </DialogDescription>
 
             <PeakReportForm
               state={form}
               setState={setForm}
               report={report}
+              delivery={delivery}
               edition={edition}
               trigger={trigger}
               cardId={cardId}

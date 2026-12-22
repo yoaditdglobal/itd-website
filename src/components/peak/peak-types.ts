@@ -71,6 +71,13 @@ export type PeakCurveConfig = {
 /** Which gated report a page is for. Drives the API config, events and storage key. */
 export type ReportId = "peak" | "bfcm";
 
+/**
+ * How the visitor gets the PDF. "download": the form unlocks it on the page
+ * (and emails a copy). "email": it is only emailed, so a real inbox is needed;
+ * the page offers a download only if the email could not be sent.
+ */
+export type ReportDelivery = "download" | "email";
+
 /** What opened the dialog — sent with the lead and on `peak_form_open`. */
 export type PeakTrigger =
   | "hero"
@@ -101,7 +108,10 @@ export type PeakDialogCopy = {
   optIn: string;
   submit: string;
   successTitle: string;
+  /** `{email}` is replaced with the address the visitor entered. */
   successLine: string;
+  /** Email delivery only: shown with a download button when the email failed. */
+  successFallbackLine?: string;
   successButton: string;
   successSecondary: string;
 };
@@ -130,7 +140,10 @@ export type PeakReportRequest = {
 
 export type PeakReportResponse = {
   success: true;
-  reportUrl: string;
+  /** Absent when the report is delivered by email only. */
+  reportUrl?: string;
+  /** The report email was accepted for sending. */
+  emailed?: boolean;
   persisted?: boolean;
   deduped?: boolean;
 };

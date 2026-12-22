@@ -17,8 +17,8 @@ import { SITE_URL } from "@/lib/site-config";
  *
  * Flow: rate limit → validate → honeypot → Make webhook (Zoho CRM) → team
  * notification + report email, degrading gracefully at every step. The visitor
- * ALWAYS gets the report (the response carries `reportUrl`) even if the webhook
- * and email both fail, and the lead is never lost: a failed webhook still
+ * ALWAYS gets the report even if the webhook and email both fail (the response
+ * carries `reportUrl`; for an email-only report, only when the email failed), and the lead is never lost: a failed webhook still
  * emails the team.
  *
  * CRM is handled entirely by the Make scenario behind PEAK_LEAD_WEBHOOK_URL,
@@ -37,6 +37,8 @@ const REPORTS = {
     page: "/peak",
     leadSource: "Peak Report",
     form: "peak_report",
+    /** The form unlocks the PDF on the page and emails a copy. */
+    delivery: "download",
     summary: "It covers last peak week by week, with what each spike means for your courier plan.",
   },
   // Shares Peak's CRM scenario and sheet, so the edition label names the report.
@@ -48,6 +50,9 @@ const REPORTS = {
     page: "/bfcm",
     leadSource: "BFCM Report",
     form: "bfcm_report",
+    /** Emailed only, so the lead needs a real inbox. The response carries the
+     *  PDF link only when the email could not be sent. */
+    delivery: "email",
     summary:
       "It covers what UK shippers did differently over Black Friday and Cyber Monday, with four moves to make before next peak.",
   },
@@ -149,7 +154,10 @@ export async function POST(request: Request) {
 
   // Honeypot triggered — pretend success, do nothing.
   if (d.website && d.website.length > 0) {
-    return NextResponse.json({ success: true, reportUrl }, { status: 201 });
+    return NextResponse.json(
+      report.delivery === "email" ? { success: true, emailed: true } : { success: true, reportUrl },
+      { status: 201 },
+    );
   }
 
   // Accepted: every path below answers success. Link it to the visit (best effort).
@@ -297,7 +305,10 @@ export async function POST(request: Request) {
   return NextResponse.json(
     {
       success: true,
-      reportUrl,
+      // Email-only reports hand over the link only if the email failed, so the
+      // visitor is never left with nothing.
+      ...(report.delivery === "download" || !acknowledged ? { reportUrl } : {}),
+      emailed: acknowledged,
       persisted: webhookDelivered,
       webhookDelivered,
       fallbackEmailed: emailed,

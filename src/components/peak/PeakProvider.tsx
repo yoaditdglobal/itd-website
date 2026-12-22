@@ -13,7 +13,14 @@ import {
 } from "react";
 import { track } from "@/lib/analytics";
 import { getUnlocked, subscribeUnlocked, captureUtms, unlockId } from "./peak-storage";
-import type { CurveTabKey, PeakDialogCopy, PeakTrigger, PeakUtms, ReportId } from "./peak-types";
+import type {
+  CurveTabKey,
+  PeakDialogCopy,
+  PeakTrigger,
+  PeakUtms,
+  ReportDelivery,
+  ReportId,
+} from "./peak-types";
 import PeakReportDialog from "./PeakReportDialog";
 import PeakStickyCta from "./PeakStickyCta";
 
@@ -51,9 +58,12 @@ export function usePeakGate(): PeakGate {
 type Props = {
   /** Which report this page gates (default "peak"). /bfcm reuses the same gate. */
   report?: ReportId;
+  /** "email": the PDF is only emailed and the page never unlocks (default "download"). */
+  delivery?: ReportDelivery;
   edition: string;
-  /** Site-relative PDF path from config, e.g. /reports/peak/itd-peak-report-2026.pdf */
-  reportPath: string;
+  /** Site-relative PDF path from config, e.g. /reports/peak/itd-peak-report-2026.pdf.
+   *  Leave out for email delivery so the path stays out of the page. */
+  reportPath?: string;
   copy: PeakDialogCopy;
   images: { cover: string; spread: string };
   stickyLabel: string;
@@ -64,8 +74,9 @@ const noopSubscribe = () => () => {};
 
 export default function PeakProvider({
   report = "peak",
+  delivery = "download",
   edition,
-  reportPath,
+  reportPath = "",
   copy,
   images,
   stickyLabel,
@@ -89,7 +100,7 @@ export default function PeakProvider({
 
   const unlocked = useSyncExternalStore(
     typeof window === "undefined" ? noopSubscribe : subscribeUnlocked,
-    () => getUnlocked(unlockId(report, edition)),
+    () => delivery === "download" && getUnlocked(unlockId(report, edition)),
     () => false,
   );
 
@@ -144,6 +155,7 @@ export default function PeakProvider({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         report={report}
+        delivery={delivery}
         edition={edition}
         trigger={trigger}
         cardId={cardId}
