@@ -51,12 +51,12 @@ export const FloatingLabelInput = forwardRef<HTMLInputElement, InputProps>(
             floated
               ? "top-2 text-[11px] font-medium tracking-wide"
               : "top-1/2 -translate-y-1/2 text-body-md"
-          } ${error ? "text-danger" : floated ? "text-text-secondary" : "text-text-tertiary"}`}
+          } ${floated ? "text-text-secondary" : "text-text-tertiary"}`}
         >
           {label}
         </label>
         {error ? (
-          <p id={`${inputId}-error`} className="mt-1.5 text-caption text-danger">
+          <p id={`${inputId}-error`} role="alert" className="mt-1.5 text-caption text-danger">
             {error}
           </p>
         ) : hint ? (

@@ -149,9 +149,16 @@ export default function PeakReportForm({
 
   const { values, touched, status } = state;
   const errors = validate(values);
-  // Soft validation: a field only shows its error once it's been left (blur) or
-  // after a submit attempt — never a wall of red the moment the dialog opens.
-  const showError = (f: Field) => (touched[f] || state.submitAttempt > 0) && errors[f];
+  // Soft validation, one thing at a time — never a wall of red:
+  //  - leaving a field flags it only if something was typed (a bad email), so
+  //    tabbing past an empty field doesn't nag;
+  //  - a submit attempt flags just the first field that needs attention and
+  //    moves focus there; from then on, fields the visitor leaves empty are
+  //    flagged as they go.
+  // An error clears the moment the value becomes valid.
+  const firstInvalid = FIELD_ORDER.find((f) => errors[f]);
+  const showError = (f: Field) =>
+    Boolean(errors[f]) && (touched[f] || (state.submitAttempt > 0 && f === firstInvalid));
 
   useEffect(() => {
     if (status === "success") successRef.current?.focus();
@@ -161,21 +168,21 @@ export default function PeakReportForm({
     onFirstInteraction();
     setState((s) => ({ ...s, values: { ...s.values, [k]: v } }));
   };
-  const touch = (f: Field) => setState((s) => ({ ...s, touched: { ...s.touched, [f]: true } }));
+  const touch = (f: Field) =>
+    setState((s) =>
+      s.values[f].trim() || s.submitAttempt > 0
+        ? { ...s, touched: { ...s.touched, [f]: true } }
+        : s,
+    );
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === "submitting") return;
     setServerError(false);
     if (Object.keys(errors).length > 0) {
-      setState((s) => ({
-        ...s,
-        submitAttempt: s.submitAttempt + 1,
-        touched: Object.fromEntries(FIELD_ORDER.map((f) => [f, true])),
-      }));
+      setState((s) => ({ ...s, submitAttempt: s.submitAttempt + 1 }));
       // Quietly take the user to the first field that needs attention instead of
       // raising an alarming error summary above the form.
-      const firstInvalid = FIELD_ORDER.find((f) => errors[f]);
       if (firstInvalid) {
         requestAnimationFrame(() => document.getElementById(fid(firstInvalid))?.focus());
       }
