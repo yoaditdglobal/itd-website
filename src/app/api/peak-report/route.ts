@@ -9,7 +9,7 @@ import { postLeadToWebhook } from "@/lib/server/webhook";
 import type { MailAttachment } from "@/lib/server/email";
 import { PEAK } from "@/lib/peak-config";
 import { BFCM } from "@/lib/bfcm-config";
-import { SITE_URL } from "@/lib/site-config";
+import { RATE_CHECKER_URL, SITE_URL } from "@/lib/site-config";
 
 /**
  * POST /api/peak-report — the lead gate for the gated reports: Peak (/peak)
@@ -53,6 +53,9 @@ const REPORTS = {
     /** Emailed only, so the lead needs a real inbox. The response carries the
      *  PDF link only when the email could not be sent. */
     delivery: "email",
+    /** Get Quote button in the report email: the rate checker, tagged so its
+     *  leads trace back to this report. */
+    quoteUrl: `${RATE_CHECKER_URL}?utm_source=bfcm_report&utm_medium=email&utm_campaign=bfcm_2026&utm_content=get_quote`,
     summary:
       "It covers what UK shippers did differently over Black Friday and Cyber Monday, with four moves to make before next peak.",
   },
@@ -228,6 +231,7 @@ export async function POST(request: Request) {
     summary: report.summary,
     reportUrl,
     attachedOnly: report.delivery === "email" && attachments.length > 0,
+    quoteUrl: "quoteUrl" in report ? report.quoteUrl : undefined,
   };
   const sendReport = () =>
     emailSubmitter({
