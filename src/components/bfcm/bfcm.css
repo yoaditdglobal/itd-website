@@ -276,7 +276,14 @@
   text-decoration: none;
   cursor: pointer;
 }
-.bfcm-days__bar--locked .bfcm-days__num { font-size: clamp(3rem, 11vw, 10rem); }
+.bfcm-days__question {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.375rem, 4.6vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
 .bfcm-days__bar--locked .bfcm-lock { width: 100%; padding-inline: 0.5rem; }
 .bfcm-days__bar--locked:hover .bfcm-lock { background: var(--peak-yellow-2); }
 .bfcm-days__bar--locked:focus-visible { outline: 3px solid var(--peak-navy); outline-offset: 3px; }
@@ -312,9 +319,7 @@
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
-.bfcm-lock--quiet { background: none; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45); }
 .bfcm-lock:hover { background: var(--peak-yellow-2); }
-.bfcm-lock--quiet:hover { background: rgba(255, 255, 255, 0.12); }
 .bfcm-lock:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .bfcm-lock svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 
@@ -332,44 +337,75 @@
 .bfcm-cards .peak-flip__hint { color: inherit; font-size: 1rem; }
 .bfcm-cards .peak-flip__a { font-size: 1.25rem; line-height: 1.45; }
 
-/* ─── Playbook rows ──────────────────────────────────────────────────────── */
+/* ─── Playbook: glass cards on plain navy ─────────────────────────── */
 .bfcm-playbook { background: var(--peak-navy); color: #fff; padding-block: 4rem; }
-@media (min-width: 1024px) { .bfcm-playbook { padding-block: 7rem; } }
-.bfcm-moves { list-style: none; margin: 2.5rem 0 0; padding: 0; }
-@media (min-width: 1024px) { .bfcm-moves { margin-top: 4.5rem; } }
-.bfcm-move__row {
-  display: grid;
-  grid-template-columns: 4rem 1fr;
-  gap: 0.75rem 1rem;
-  align-items: center;
-  padding-block: 1.75rem;
+.bfcm-moves { list-style: none; margin-top: 2.5rem; display: grid; gap: 1rem; }
+.bfcm-move {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 32px rgba(255, 255, 255, 0.05), 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.bfcm-move__row > :nth-child(3) { grid-column: 2; }
 .bfcm-move__num {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 5rem;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
+  font-size: 3.5rem;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
 }
+.bfcm-move--open .bfcm-move__num { color: var(--peak-yellow); }
 .bfcm-move__title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.625rem, 3.4vw, 3.25rem);
-  line-height: 1.02;
+  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+  line-height: 1.05;
   letter-spacing: -0.035em;
 }
-@media (min-width: 1024px) {
-  .bfcm-move__row { grid-template-columns: 11rem 1fr 17rem; gap: 2rem; padding-block: 2.25rem; }
-  .bfcm-move__row > :nth-child(3) { grid-column: 3; }
-  .bfcm-move__num { font-size: 9rem; }
+.bfcm-move__gate {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 7rem;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
-.bfcm-move { border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
-.bfcm-move--open { border-top: 1px solid rgba(255, 255, 255, 0.2); }
-.bfcm-move--open .bfcm-move__num { color: var(--peak-yellow); }
-.bfcm-move--locked { transition: background-color 0.2s ease; }
-.bfcm-move--locked .bfcm-move__num { color: var(--peak-teal); }
-@media (hover: hover) { .bfcm-move--locked:hover { background: rgba(255, 255, 255, 0.05); } }
+.bfcm-move__gate > * { grid-area: 1 / 1; }
+.bfcm-move__gate::after { content: ""; position: absolute; inset: 0; border-radius: 1.75rem; }
+.bfcm-move__gate:focus-visible { outline: none; }
+.bfcm-move:has(.bfcm-move__gate:focus-visible) { outline: 3px solid var(--peak-yellow); outline-offset: 3px; }
+.bfcm-move__lock { display: inline-flex; color: #fff; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.bfcm-move__lock svg { width: 3rem; height: 3rem; stroke-width: 1.5; }
+.bfcm-move__blur { display: grid; gap: 0.75rem; width: 100%; filter: blur(5px); }
+.bfcm-move__blur span { height: 0.75rem; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
+.bfcm-move__blur span:nth-child(2) { width: 88%; }
+.bfcm-move__blur span:nth-child(3) { width: 94%; }
+.bfcm-move__blur span:nth-child(4) { width: 56%; }
+@media (hover: hover) {
+  .bfcm-move:hover .bfcm-move__lock { transform: scale(1.1); }
+  .bfcm-move:hover { border-color: rgba(255, 255, 255, 0.5); transform: translateY(-4px); }
+}
+@media (min-width: 1024px) {
+  .bfcm-playbook { padding-block: 7rem; }
+  .bfcm-moves { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 4.5rem; }
+  .bfcm-move { padding: 2.25rem; min-height: 23rem; }
+  .bfcm-move--open { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1.9fr 1fr; align-items: center; gap: 2.5rem; min-height: 0; }
+  .bfcm-move--open .bfcm-move__num { font-size: 8rem; }
+  .bfcm-move--open .bfcm-move__title { font-size: clamp(2rem, 3.2vw, 3rem); }
+  .bfcm-move__num { font-size: 4.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bfcm-move, .bfcm-move__lock { transition: none; transform: none !important; } }
 
 /* ─── Download: the page's main action ───────────────────────────────────── */
 .bfcm-download { padding-block: 4rem; color: var(--peak-navy); }
@@ -514,8 +550,6 @@ body:has([data-analytics-location="bfcm_form"]) :is(.zsiq-float, #zsiq_chat_wrap
 /* Error text at AA contrast (the shared danger red is 3.8:1 on white). */
 [data-analytics-location="bfcm_form"] .text-danger { color: #b91c1c; }
 .bfcm-cards__foot { margin-top: 1.5rem; max-width: 44rem; }
-/* Unlocked: the row button already carries the chip's look. */
-.bfcm-lock > .bfcm-lock { display: contents; }
 /* Finger-sized text links, without moving the layout. */
 .bfcm-page :is(.peak-link, .bfcm-talk__support a) { padding-block: 0.75rem; margin-block: -0.75rem; }
 .bfcm-page .bfcm-talk__support a { display: inline-block; }

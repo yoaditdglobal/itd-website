@@ -132,9 +132,7 @@ export function BfcmSecondCarrier({ data }: { data: typeof BFCM.secondCarrier })
                 unlockedLabel={data.unlockedLabel}
                 aria-label={`${data.lockedLabel}: ${data.lockLabel.toLowerCase()} the figure in the report`}
               >
-                <span className="bfcm-days__num" aria-hidden>
-                  ?%
-                </span>
+                <span className="bfcm-days__question">{data.lockedQuestion}</span>
                 <span className="bfcm-lock">
                   <Lock aria-hidden /> {data.lockLabel}
                 </span>
@@ -152,40 +150,43 @@ export function BfcmSecondCarrier({ data }: { data: typeof BFCM.secondCarrier })
 export function BfcmPlaybook({ playbook }: { playbook: typeof BFCM.playbook }) {
   return (
     <section className="bfcm-playbook" data-analytics-location="bfcm_playbook">
-      <div className="bfcm-wrap bfcm-gap__head">
+      <div className="bfcm-wrap">
         <h2 className="bfcm-h2">{playbook.h2}</h2>
-        <p className="text-body-lg">{playbook.intro}</p>
       </div>
-      <ol className="bfcm-moves">
+      <ol className="bfcm-wrap bfcm-moves">
         <li className="bfcm-move bfcm-move--open">
-          <div className="bfcm-wrap bfcm-move__row">
-            <span className="bfcm-move__num" aria-hidden>
-              1
-            </span>
-            <p className="bfcm-move__title">{playbook.open.title}</p>
-            <p className="text-body-md">{playbook.open.why}</p>
-          </div>
+          <span className="bfcm-move__num" aria-hidden>
+            1
+          </span>
+          <p className="bfcm-move__title">{playbook.open.title}</p>
+          <p className="text-body-lg">{playbook.open.why}</p>
         </li>
         {playbook.locked.map((topic, i) => (
-          <li key={topic} className="bfcm-move bfcm-move--locked">
-            <div className="bfcm-wrap bfcm-move__row">
-              <span className="bfcm-move__num" aria-hidden>
-                {i + 2}
+          <li key={topic} className="bfcm-move">
+            <span className="bfcm-move__num" aria-hidden>
+              {i + 2}
+            </span>
+            <p className="bfcm-move__title">{topic}</p>
+            {/* Covers the whole card (::after). The blurred bars are blank: there is
+                no text here to recover. */}
+            <PeakDownloadButton
+              trigger="playbook_lock"
+              cardId={`move-${i + 2}`}
+              variant="unstyled"
+              className="bfcm-move__gate"
+              unlockedLabel={playbook.unlockedLabel}
+              aria-label={`Move ${i + 2}, ${topic}: ${playbook.lockLabel}`}
+            >
+              <span className="bfcm-move__blur" aria-hidden>
+                <span />
+                <span />
+                <span />
+                <span />
               </span>
-              <p className="bfcm-move__title">{topic}</p>
-              <div>
-                <PeakDownloadButton
-                  trigger="playbook_lock"
-                  cardId={`move-${i + 2}`}
-                  variant="unstyled"
-                  className="bfcm-lock bfcm-lock--quiet"
-                  unlockedLabel={playbook.unlockedLabel}
-                  aria-label={`Move ${i + 2}, ${topic}: ${playbook.lockLabel}`}
-                >
-                  <Lock aria-hidden /> {playbook.lockLabel}
-                </PeakDownloadButton>
-              </div>
-            </div>
+              <span className="bfcm-move__lock" aria-hidden>
+                <Lock />
+              </span>
+            </PeakDownloadButton>
           </li>
         ))}
       </ol>

@@ -62,6 +62,7 @@ export const BFCM = {
       { label: "Black Friday", value: 17 },
     ],
     lockedLabel: "Cyber Monday",
+    lockedQuestion: "How high did it go?",
     lockLabel: "Unlock",
     unlockedLabel: "See it",
     footnote: "Multi-carrier shippers, peak 2025 and 2026 combined. The Cyber Monday bar is not to scale.",
@@ -94,7 +95,6 @@ export const BFCM = {
 
   playbook: {
     h2: "Four moves for peak 2027",
-    intro: "The report ends with a plan. Here's where to start.",
     open: {
       title: "Set up a second carrier and route each parcel to the right one",
       why: "Multi-carrier shippers kept 35% more of their parcel volume at peak.",
