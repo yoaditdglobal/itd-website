@@ -220,7 +220,15 @@ export async function POST(request: Request) {
   // The report itself — emailed to the visitor with the PDF attached (best
   // effort) and a download link in the body as the always-works fallback.
   const attachments = await loadReportAttachment(request, report);
-  const ackFields = { firstName: d.firstName, title, summary: report.summary, reportUrl };
+  // Email-only reports go as an attachment with no link or button; the link
+  // comes back only if the PDF could not be attached.
+  const ackFields = {
+    firstName: d.firstName,
+    title,
+    summary: report.summary,
+    reportUrl,
+    attachedOnly: report.delivery === "email" && attachments.length > 0,
+  };
   const sendReport = () =>
     emailSubmitter({
       to: d.email,

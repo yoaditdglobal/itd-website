@@ -243,6 +243,8 @@ export interface PeakReportAckFields {
   summary: string;
   /** Absolute URL of the PDF. */
   reportUrl: string;
+  /** The PDF is attached and the email carries no link or button to it. */
+  attachedOnly?: boolean;
 }
 
 /** Report delivery email sent to a /peak or /bfcm form submitter (prospect or customer). */
@@ -250,19 +252,25 @@ export function peakReportAckHtml(d: PeakReportAckFields): string {
   const hi = d.firstName?.trim() ? `Hi ${esc(d.firstName.trim())},` : "Hi,";
   const title = esc(d.title);
   const url = esc(d.reportUrl);
-  const body = `              <h1 style="margin:0 0 16px;font-family:${FONT};font-size:25px;line-height:1.25;font-weight:700">Your ${title} report</h1>
-              <p style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">${hi}</p>
-              <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
-                Here&rsquo;s your <a href="${url}" style="color:#1d3fb8;font-weight:600;text-decoration:underline">${title} report</a>. ${esc(d.summary)}
-              </p>
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0">
+  const intro = d.attachedOnly
+    ? `Your ${title} report is attached.`
+    : `Here&rsquo;s your <a href="${url}" style="color:#1d3fb8;font-weight:600;text-decoration:underline">${title} report</a>.`;
+  const button = d.attachedOnly
+    ? ""
+    : `              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0">
                 <tr>
                   <td style="border-radius:9999px;background-color:#1d3fb8">
                     <a href="${url}" style="display:inline-block;padding:12px 24px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:9999px">Open the report</a>
                   </td>
                 </tr>
               </table>
-              <p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
+`;
+  const body = `              <h1 style="margin:0 0 16px;font-family:${FONT};font-size:25px;line-height:1.25;font-weight:700">Your ${title} report</h1>
+              <p style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">${hi}</p>
+              <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
+                ${intro} ${esc(d.summary)}
+              </p>
+${button}              <p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
                 If you&rsquo;d like to talk your plan through, reply to this email and our team will pick it up.
               </p>
               <p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
@@ -270,7 +278,9 @@ export function peakReportAckHtml(d: PeakReportAckFields): string {
               </p>`;
 
   return emailShell({
-    preheader: `Your ${d.title} report is ready to download.`,
+    preheader: d.attachedOnly
+      ? `Your ${d.title} report is attached.`
+      : `Your ${d.title} report is ready to download.`,
     body,
   });
 }
@@ -281,7 +291,7 @@ export function peakReportAckText(d: PeakReportAckFields): string {
   return [
     hi,
     "",
-    `Here's your ${d.title} report: ${d.reportUrl}`,
+    d.attachedOnly ? `Your ${d.title} report is attached.` : `Here's your ${d.title} report: ${d.reportUrl}`,
     d.summary,
     "",
     "If you'd like to talk your plan through, reply to this email and our team will pick it up.",
