@@ -112,6 +112,7 @@ export type PeakReportRequest = {
   email: string;
   company: string;
   companyWebsite: string;
+  postcode: string;
   weeklyVolume: string;
   marketingOptIn: boolean;
   /** Honeypot — must stay empty. */

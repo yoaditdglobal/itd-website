@@ -17,7 +17,7 @@ import type {
   ReportId,
 } from "./peak-types";
 
-type Field = "firstName" | "lastName" | "email" | "company" | "companyWebsite" | "weeklyVolume";
+type Field = "firstName" | "lastName" | "email" | "company" | "companyWebsite" | "postcode" | "weeklyVolume";
 
 export type FormValues = {
   firstName: string;
@@ -25,6 +25,7 @@ export type FormValues = {
   email: string;
   company: string;
   companyWebsite: string;
+  postcode: string;
   weeklyVolume: string;
   marketingOptIn: boolean;
   website: string; // honeypot
@@ -46,6 +47,7 @@ export function emptyValues(): FormState {
       email: "",
       company: "",
       companyWebsite: "",
+      postcode: "",
       weeklyVolume: "",
       marketingOptIn: false,
       website: "",
@@ -63,6 +65,7 @@ const MESSAGES: Record<Field, string> = {
   email: "Enter a valid email address",
   company: "Enter your company",
   companyWebsite: "Enter your company website",
+  postcode: "Enter your postcode",
   weeklyVolume: "Enter your weekly parcel volume",
 };
 
@@ -72,10 +75,19 @@ const LABELS: Record<Field, string> = {
   email: "Work email",
   company: "Company",
   companyWebsite: "Company website",
+  postcode: "Postcode",
   weeklyVolume: "Weekly parcel volume",
 };
 
-const FIELD_ORDER: Field[] = ["firstName", "lastName", "email", "company", "companyWebsite", "weeklyVolume"];
+const FIELD_ORDER: Field[] = [
+  "firstName",
+  "lastName",
+  "email",
+  "company",
+  "companyWebsite",
+  "postcode",
+  "weeklyVolume",
+];
 
 /** Lenient domain check — accepts acme.com, www.acme.com, https://acme.co.uk/x. */
 function isLikelyDomain(s: string): boolean {
@@ -90,6 +102,8 @@ function validate(v: FormValues): Partial<Record<Field, string>> {
   if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = MESSAGES.email;
   if (!v.company.trim()) e.company = MESSAGES.company;
   if (!isLikelyDomain(v.companyWebsite)) e.companyWebsite = MESSAGES.companyWebsite;
+  // Lenient on purpose: overseas visitors have postal codes in other formats.
+  if (v.postcode.trim().length < 2) e.postcode = MESSAGES.postcode;
   if (!/\d/.test(v.weeklyVolume)) e.weeklyVolume = MESSAGES.weeklyVolume;
   return e;
 }
@@ -173,6 +187,7 @@ export default function PeakReportForm({
       email: values.email.trim(),
       company: values.company.trim(),
       companyWebsite: values.companyWebsite.trim(),
+      postcode: values.postcode.trim(),
       weeklyVolume: values.weeklyVolume.trim(),
       marketingOptIn: values.marketingOptIn,
       website: values.website,
@@ -312,20 +327,35 @@ export default function PeakReportForm({
           onBlur={() => touch("companyWebsite")}
           error={showError("companyWebsite") ? errors.companyWebsite : undefined}
         />
-        <FloatingLabelInput
-          id={fid("weeklyVolume")}
-          label={LABELS.weeklyVolume}
-          name="weeklyVolume"
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          required
-          value={values.weeklyVolume}
-          onChange={(e) => set("weeklyVolume", e.target.value.replace(/[^\d]/g, ""))}
-          onBlur={() => touch("weeklyVolume")}
-          error={showError("weeklyVolume") ? errors.weeklyVolume : undefined}
-          hint={!showError("weeklyVolume") ? "Parcels per week — numbers only" : undefined}
-        />
+        <div className="peak-form__row">
+          <FloatingLabelInput
+            id={fid("postcode")}
+            label={LABELS.postcode}
+            name="postcode"
+            autoComplete="postal-code"
+            autoCapitalize="characters"
+            maxLength={16}
+            required
+            value={values.postcode}
+            onChange={(e) => set("postcode", e.target.value.toUpperCase())}
+            onBlur={() => touch("postcode")}
+            error={showError("postcode") ? errors.postcode : undefined}
+          />
+          <FloatingLabelInput
+            id={fid("weeklyVolume")}
+            label={LABELS.weeklyVolume}
+            name="weeklyVolume"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            required
+            value={values.weeklyVolume}
+            onChange={(e) => set("weeklyVolume", e.target.value.replace(/[^\d]/g, ""))}
+            onBlur={() => touch("weeklyVolume")}
+            error={showError("weeklyVolume") ? errors.weeklyVolume : undefined}
+            hint={!showError("weeklyVolume") ? "Parcels per week — numbers only" : undefined}
+          />
+        </div>
 
         <label htmlFor={fid("optin")} className="peak-form__optin">
           <Checkbox

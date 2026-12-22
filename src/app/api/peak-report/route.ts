@@ -64,6 +64,9 @@ const peakSchema = z.object({
   email: z.string().trim().email().max(160),
   company: short(160).min(1),
   companyWebsite: short(200).min(1),
+  // Required in the form; optional here so a page loaded before this field
+  // shipped can still submit.
+  postcode: optShort(16),
   weeklyVolume: z.string().trim().regex(/^\d{1,9}$/, "weeklyVolume must be a number"),
   marketingOptIn: z.boolean().optional(),
   // Honeypot — must stay empty.
@@ -153,12 +156,14 @@ export async function POST(request: Request) {
   recordServerLead(request, report.form, d.email);
 
   const optIn = d.marketingOptIn ? "Yes" : "No";
+  const postcode = (d.postcode || "").toUpperCase();
   const submittedAt = new Date().toISOString();
 
   const description = [
     `${title} report download`,
     `Weekly parcel volume: ${d.weeklyVolume}`,
     `Company website: ${d.companyWebsite}`,
+    postcode && `Postcode: ${postcode}`,
     `Marketing opt-in: ${optIn}`,
     ctx.curveTab && `Curve tab: ${ctx.curveTab}`,
     ctx.trigger && `Trigger: ${ctx.trigger}${ctx.cardId ? ` (${ctx.cardId})` : ""}`,
@@ -178,6 +183,7 @@ export async function POST(request: Request) {
     Company: d.company,
     "Company website": d.companyWebsite,
     Email: d.email,
+    Postcode: postcode,
     "Weekly parcel volume": d.weeklyVolume,
     "Marketing opt-in": optIn,
     "Report edition": edition,
@@ -230,6 +236,7 @@ export async function POST(request: Request) {
           email: d.email,
           company: d.company,
           companyWebsite: d.companyWebsite,
+          postcode,
           weeklyVolume: d.weeklyVolume,
           marketingOptIn: optIn,
           reportEdition: edition,
@@ -254,7 +261,10 @@ export async function POST(request: Request) {
       companyWebsite: d.companyWebsite,
       email: d.email,
       phone: "",
+      postcode,
       weeklyVolume: d.weeklyVolume,
+      // Ready-made text for Zoho's "Current Volume" field.
+      currentVolume: `${d.weeklyVolume} parcels/wk. Basis: self-reported on the ${title} report form.`,
       reportEdition: edition,
       curveTab: ctx.curveTab || "",
       trigger: ctx.trigger || "",

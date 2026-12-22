@@ -68,6 +68,13 @@ Same gate, endpoint and events with a `bfcm_` prefix (`bfcm_form_open`,
 `src/lib/bfcm-config.ts`. Leads use Peak's Make scenario and Google Sheet, told apart by
 `leadSource: "BFCM Report"` and `reportEdition: "BFCM 2026"`.
 
+**Make → Zoho mapping (both reports).** The route posts flat keys; the scenario must map
+them all, or the Lead arrives with a name and email only: `firstName` → First Name,
+`lastName` → Last Name, `email` → Email, `company` → Company, `companyWebsite` → Website,
+`postcode` → Postal Code (`Zip_Code`), `currentVolume` → Current Volume, `description` →
+Description, `leadSource` → Lead Source (not a fixed "Peak Report"). "BFCM Report" must
+exist in the Zoho Lead Source picklist.
+
 **GA4 admin to-do (can't be done from code):** register `curve_tab`, `trigger`,
 `report_edition`, `tab`, `card_id` and `customer` as event-scoped custom dimensions;
 confirm the `CE - generate_lead` GTM trigger passes the new params; do NOT mark any
