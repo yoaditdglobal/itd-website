@@ -83,10 +83,10 @@ export default async function Image() {
         <div
           style={{
             position: "absolute",
-            right: -40,
-            top: 110,
-            width: 560,
-            height: 396,
+            right: 36,
+            top: 130,
+            width: 500,
+            height: 354,
             display: "flex",
             transform: "rotate(-6deg)",
             boxShadow: "0 40px 80px rgba(0,0,0,0.5)",
@@ -95,7 +95,7 @@ export default async function Image() {
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover} alt="" width={560} height={396} style={{ width: 560, height: 396 }} />
+          <img src={cover} alt="" width={500} height={354} style={{ width: 500, height: 354 }} />
         </div>
       </div>
     ),

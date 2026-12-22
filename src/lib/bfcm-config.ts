@@ -17,7 +17,7 @@
 export const BFCM = {
   edition: "2026",
   reportPath: "/reports/bfcm/itd-bfcm-report-2026.pdf",
-  coverImage: "/reports/bfcm/bfcm-report-2026-cover.png", // 1754×1240
+  coverImage: "/reports/bfcm/bfcm-report-2026-cover-v2.png", // 1754×1240
   /** Page 2 of the report, blurred in the file itself. */
   previewImage: "/reports/bfcm/bfcm-report-2026-preview-blurred.jpg",
 

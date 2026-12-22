@@ -1,15 +1,13 @@
-import ScrollReveal from "@/components/animations/ScrollReveal";
 import FaqSection from "@/components/sections/FaqSection";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/metadata";
 import { getIntegrationsByType } from "@/lib/data";
 import { BFCM } from "@/lib/bfcm-config";
 import PeakProvider from "@/components/peak/PeakProvider";
-import PeakHero from "@/components/peak/PeakHero";
 import PeakFlipCards from "@/components/peak/PeakFlipCards";
 import PeakTalkBand from "@/components/peak/PeakTalkBand";
 import PeakDownloadButton from "@/components/peak/PeakDownloadButton";
-import { BfcmGap, BfcmPlaybook, BfcmSecondCarrier } from "@/components/bfcm/BfcmSections";
+import { BfcmGap, BfcmHero, BfcmMarket, BfcmPlaybook, BfcmSecondCarrier } from "@/components/bfcm/BfcmSections";
 import "@/components/peak/peak.css";
 import "@/components/bfcm/bfcm.css";
 
@@ -33,7 +31,7 @@ export default function BfcmPage() {
     <>
       <JsonLd data={[breadcrumbSchema(CRUMBS), faqSchema([...BFCM.faq])]} />
 
-      <div className="peak-skin peak-tokens">
+      <div className="peak-skin peak-tokens bfcm-page">
         <PeakProvider
           report="bfcm"
           edition={BFCM.edition}
@@ -42,79 +40,33 @@ export default function BfcmPage() {
           images={{ cover: BFCM.coverImage, spread: BFCM.previewImage }}
           copy={{ ...BFCM.dialog, inside: [...BFCM.dialog.inside] }}
         >
-          <PeakHero
-            report="bfcm"
-            eyebrow={BFCM.hero.eyebrow}
-            h1={BFCM.hero.h1}
-            sub={BFCM.hero.sub}
+          <BfcmHero
+            hero={BFCM.hero}
             buttonLabel={BFCM.downloadLabel}
             coverSrc={BFCM.coverImage}
             coverAlt={`Cover of the ITD Global BFCM ${BFCM.edition} report`}
           />
 
           {/* Open: market context, then the headline finding */}
-          <section className="peak-insights" data-analytics-location="bfcm_insights">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <ScrollReveal>
-                <div className="max-w-3xl">
-                  <h2 className="text-display-lg text-text-primary">{BFCM.market.h2}</h2>
-                  <p className="text-body-lg text-text-secondary mt-4">{BFCM.market.intro}</p>
-                </div>
-                <dl className="bfcm-stats">
-                  {BFCM.market.stats.map((s) => (
-                    <div key={s.value}>
-                      <dt className="text-stat-3xl">{s.value}</dt>
-                      <dd className="text-body-md text-text-secondary">
-                        {s.line} <span className="whitespace-nowrap">({s.source})</span>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </ScrollReveal>
+          <BfcmMarket market={BFCM.market} />
+          <BfcmGap gap={BFCM.gap} />
 
-              <ScrollReveal className="mt-12 md:mt-16">
-                <BfcmGap gap={BFCM.gap} />
-              </ScrollReveal>
-
-              {/* Teased: the chart stops before the day that matters */}
-              <ScrollReveal className="mt-6 md:mt-8">
-                <BfcmSecondCarrier data={BFCM.secondCarrier} />
-              </ScrollReveal>
-
-              <ScrollReveal className="mt-16 md:mt-24">
-                <h2 className="text-display-md text-text-primary text-center">{BFCM.flipCards.heading}</h2>
-                <div className="mt-8 md:mt-10">
-                  <PeakFlipCards
-                    cards={BFCM.flipCards.cards}
-                    backEyebrow={BFCM.flipCards.backEyebrow}
-                    backLink={BFCM.flipCards.backLink}
-                    label={BFCM.flipCards.heading}
-                  />
-                </div>
-              </ScrollReveal>
+          {/* Teased: the numbers stop before the day that matters */}
+          <BfcmSecondCarrier data={BFCM.secondCarrier} />
+          <section className="bfcm-cards" data-analytics-location="bfcm_insights">
+            <div className="bfcm-wrap">
+              <h2 className="bfcm-h2">{BFCM.flipCards.heading}</h2>
+              <PeakFlipCards
+                cards={BFCM.flipCards.cards}
+                backEyebrow={BFCM.flipCards.backEyebrow}
+                backLink={BFCM.flipCards.backLink}
+                label={BFCM.flipCards.heading}
+              />
             </div>
           </section>
 
           {/* Locked: one move open, three in the report */}
-          <section className="peak-insights bg-bg-secondary" data-analytics-location="bfcm_playbook">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <ScrollReveal>
-                <h2 className="text-display-lg text-text-primary">{BFCM.playbook.h2}</h2>
-                <p className="text-body-lg text-text-secondary mt-4">{BFCM.playbook.intro}</p>
-                <div className="mt-8 md:mt-10">
-                  <BfcmPlaybook playbook={BFCM.playbook} />
-                </div>
-                <div className="mt-10 md:mt-12 text-center">
-                  <p className="text-body-lg text-text-secondary">{BFCM.playbook.closingLine}</p>
-                  <div className="mt-6">
-                    <PeakDownloadButton trigger="insights_button" variant="cobalt" className="peak-btn--lg">
-                      {BFCM.downloadLabel}
-                    </PeakDownloadButton>
-                  </div>
-                </div>
-              </ScrollReveal>
-            </div>
-          </section>
+          <BfcmPlaybook playbook={BFCM.playbook} buttonLabel={BFCM.downloadLabel} />
 
           <PeakTalkBand
             report="bfcm"

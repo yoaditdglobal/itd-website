@@ -1,133 +1,210 @@
-import { Lock } from "lucide-react";
+import { Lock, Package } from "lucide-react";
+import PeakCoverTilt from "@/components/peak/PeakCoverTilt";
 import PeakDownloadButton from "@/components/peak/PeakDownloadButton";
 import type { BFCM } from "@/lib/bfcm-config";
+import BfcmInView from "./BfcmInView";
 
 /**
- * Server-rendered data sections for /bfcm. Locked items receive a label and
- * nothing else, so there is no hidden figure to find in the HTML.
+ * Full-width, colour-blocked sections for /bfcm. Locked items receive a label
+ * and nothing else, so there is no hidden figure to find in the HTML.
  */
 
-/** Tallest value the gap chart can show (single-carrier = 100). */
-const GAP_MAX = 140;
+type HeroProps = {
+  hero: typeof BFCM.hero;
+  buttonLabel: string;
+  coverSrc: string;
+  coverAlt: string;
+};
 
+/** Navy block with the headline; the cover straddles it and the teal block. */
+export function BfcmHero({ hero, buttonLabel, coverSrc, coverAlt }: HeroProps) {
+  return (
+    <section
+      data-hero-tone="dark"
+      data-peak-hero
+      data-analytics-location="bfcm_hero"
+      className="bfcm-hero bleed-nav"
+    >
+      <div className="bfcm-wrap bfcm-hero__top">
+        <p className="text-eyebrow bfcm-hero__eyebrow hero-entrance-h1">{hero.eyebrow}</p>
+        <h1 className="bfcm-hero__h1 hero-entrance-h1">{hero.h1}</h1>
+      </div>
+      <div className="bfcm-hero__base">
+        <div className="bfcm-wrap bfcm-hero__grid">
+          <div className="bfcm-hero__copy">
+            <p className="text-body-lg hero-entrance-sub">{hero.sub}</p>
+            <div className="mt-7 hero-entrance-cta">
+              <PeakDownloadButton trigger="hero" variant="unstyled" className="bfcm-btn">
+                {buttonLabel}
+              </PeakDownloadButton>
+            </div>
+          </div>
+          <div className="bfcm-hero__cover hero-entrance-aside">
+            <PeakCoverTilt src={coverSrc} alt={coverAlt} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Two giant figures side by side: one up, one sinking. */
+export function BfcmMarket({ market }: { market: typeof BFCM.market }) {
+  return (
+    <section data-analytics-location="bfcm_market">
+      <div className="bfcm-wrap bfcm-market__head">
+        <h2 className="bfcm-h2">{market.h2}</h2>
+        <p className="text-body-lg">{market.intro}</p>
+      </div>
+      <BfcmInView>
+        <dl className="bfcm-split">
+          {market.stats.map((s) => (
+            <div key={s.value} className="bfcm-split__half">
+              <dt className="bfcm-split__num">{s.value}</dt>
+              <dd className="text-body-lg">
+                {s.line} <span className="whitespace-nowrap">({s.source})</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </BfcmInView>
+    </section>
+  );
+}
+
+/** Right edge of the race track (single-carrier = 100). */
+const TRACK_MAX = 135;
+
+/** The headline finding as a race: same start line, one lane runs further. */
 export function BfcmGap({ gap }: { gap: typeof BFCM.gap }) {
   return (
-    <div className="bfcm-panel bfcm-panel--navy">
-      <div className="bfcm-panel__copy">
-        <p className="text-eyebrow bfcm-panel__eyebrow">{gap.eyebrow}</p>
-        <h3 className="text-display-md mt-3">{gap.heading}</h3>
-        <p className="text-body-lg bfcm-panel__body">{gap.body}</p>
-        <div className="mt-6">
+    <section className="bfcm-gap" data-analytics-location="bfcm_gap">
+      <div className="bfcm-wrap">
+        <p className="text-eyebrow bfcm-gap__eyebrow">{gap.eyebrow}</p>
+        <div className="bfcm-gap__head">
+          <h2 className="bfcm-h2">{gap.heading}</h2>
+          <p className="text-body-lg">{gap.body}</p>
+        </div>
+        <BfcmInView className="bfcm-race">
+          {gap.periods.map((p) => (
+            <div
+              key={p.label}
+              role="img"
+              aria-label={`${p.label}: multi-carrier shippers kept ${p.lead}% more volume than single-carrier shippers.`}
+            >
+              <p className="text-heading-lg bfcm-race__label">{p.label}</p>
+              <div className="bfcm-race__lane bfcm-race__lane--one" style={{ width: `${(100 / TRACK_MAX) * 100}%` }}>
+                <span className="text-label">One carrier</span>
+                <Package aria-hidden />
+              </div>
+              <div
+                className="bfcm-race__lane bfcm-race__lane--two"
+                style={{ width: `${((100 + p.lead) / TRACK_MAX) * 100}%` }}
+              >
+                <span className="text-label">Two or more</span>
+                <span className="bfcm-race__lead" style={{ width: `${(p.lead / (100 + p.lead)) * 100}%` }}>
+                  +{p.lead}%
+                </span>
+              </div>
+            </div>
+          ))}
+        </BfcmInView>
+        <div className="bfcm-gap__foot">
           <PeakDownloadButton trigger="gap_link" variant="inline">
             {gap.link}
           </PeakDownloadButton>
+          <p className="text-caption">{gap.footnote}</p>
         </div>
-        <p className="text-caption bfcm-panel__foot">{gap.footnote}</p>
       </div>
-      <div
-        className="bfcm-chart"
-        role="img"
-        aria-label={gap.periods
-          .map((p) => `${p.label}: multi-carrier shippers kept ${p.lead}% more volume than single-carrier shippers.`)
-          .join(" ")}
-      >
-        {gap.periods.map((p) => (
-          <div key={p.label} className="bfcm-chart__group" aria-hidden>
-            <div className="bfcm-chart__bars">
-              <div className="bfcm-chart__col">
-                <div className="bfcm-chart__bar bfcm-chart__bar--single" style={{ height: `${(100 / GAP_MAX) * 100}%` }} />
-              </div>
-              <div className="bfcm-chart__col">
-                <span className="bfcm-chart__lead">+{p.lead}%</span>
-                <div className="bfcm-chart__bar bfcm-chart__bar--lead" style={{ height: `${(p.lead / GAP_MAX) * 100}%` }} />
-                <div className="bfcm-chart__bar bfcm-chart__bar--multi" style={{ height: `${(100 / GAP_MAX) * 100}%` }} />
-              </div>
-            </div>
-            <div className="bfcm-chart__keys text-caption">
-              <span>One carrier</span>
-              <span>Two or more</span>
-            </div>
-            <p className="text-label bfcm-chart__label">{p.label}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+    </section>
   );
 }
 
-/** Not the report's scale: the locked bar must not hint at the real value. */
-const SECOND_MAX = 30;
-
+/** Numbers that step up in size, then a locked third. Its size is not to scale. */
 export function BfcmSecondCarrier({ data }: { data: typeof BFCM.secondCarrier }) {
   return (
-    <div className="bfcm-panel bfcm-panel--yellow">
-      <div className="bfcm-panel__copy">
-        <p className="text-eyebrow bfcm-panel__eyebrow">{data.eyebrow}</p>
-        <h3 className="text-display-md mt-3">{data.heading}</h3>
-        <p className="text-body-lg bfcm-panel__body">{data.body}</p>
-        <p className="text-caption bfcm-panel__foot">{data.footnote}</p>
+    <section className="bfcm-second" data-analytics-location="bfcm_second_carrier">
+      <div className="bfcm-wrap">
+        <p className="text-eyebrow">{data.eyebrow}</p>
+        <div className="bfcm-gap__head">
+          <h2 className="bfcm-h2">{data.heading}</h2>
+          <p className="text-body-lg">{data.body}</p>
+        </div>
+        <BfcmInView>
+          <ul className="bfcm-days">
+            {data.bars.map((b) => (
+              <li key={b.label}>
+                <span className="bfcm-days__num">{b.value}%</span>
+                <span className="text-heading-lg">{b.label}</span>
+              </li>
+            ))}
+            <li className="bfcm-days__locked">
+              <span className="bfcm-days__num" aria-hidden>
+                ?%
+              </span>
+              <span className="text-heading-lg">{data.lockedLabel}</span>
+              <PeakDownloadButton
+                trigger="second_carrier_lock"
+                variant="unstyled"
+                className="bfcm-lock bfcm-days__lock"
+                aria-label={`${data.lockedLabel}: ${data.lockLabel}`}
+              >
+                <Lock aria-hidden /> {data.lockLabel}
+              </PeakDownloadButton>
+            </li>
+          </ul>
+        </BfcmInView>
+        <p className="text-caption bfcm-second__foot">{data.footnote}</p>
       </div>
-      <ul className="bfcm-days">
-        {data.bars.map((b) => (
-          <li key={b.label} className="bfcm-days__item">
-            <div className="bfcm-days__plot">
-              <span className="text-stat-lg">{b.value}%</span>
-              <div className="bfcm-days__bar" style={{ height: `${(b.value / SECOND_MAX) * 100}%` }} aria-hidden />
-            </div>
-            <span className="text-label">{b.label}</span>
-          </li>
-        ))}
-        <li className="bfcm-days__item">
-          <div className="bfcm-days__plot">
-            <div className="bfcm-days__bar bfcm-days__bar--locked" aria-hidden />
-            <PeakDownloadButton
-              trigger="second_carrier_lock"
-              variant="unstyled"
-              className="bfcm-lock bfcm-days__lock"
-              aria-label={`${data.lockedLabel}: ${data.lockLabel}`}
-            >
-              <Lock aria-hidden /> {data.lockLabel}
-            </PeakDownloadButton>
-          </div>
-          <span className="text-label">{data.lockedLabel}</span>
-        </li>
-      </ul>
-    </div>
+    </section>
   );
 }
 
-export function BfcmPlaybook({ playbook }: { playbook: typeof BFCM.playbook }) {
+export function BfcmPlaybook({ playbook, buttonLabel }: { playbook: typeof BFCM.playbook; buttonLabel: string }) {
   return (
-    <ol className="bfcm-moves">
-      <li className="bfcm-move bfcm-move--open">
-        <span className="bfcm-move__num" aria-hidden>
-          1
-        </span>
-        <p className="text-heading-lg">{playbook.open.title}</p>
-        <p className="text-body-sm bfcm-move__why">{playbook.open.why}</p>
-      </li>
-      {playbook.locked.map((topic, i) => (
-        <li key={topic} className="bfcm-move bfcm-move--locked">
-          <span className="bfcm-move__num" aria-hidden>
-            {i + 2}
-          </span>
-          <p className="text-heading-lg">{topic}</p>
-          <div className="bfcm-move__skeleton" aria-hidden>
-            <span />
-            <span />
-            <span />
+    <section className="bfcm-playbook" data-analytics-location="bfcm_playbook">
+      <div className="bfcm-wrap bfcm-gap__head">
+        <h2 className="bfcm-h2">{playbook.h2}</h2>
+        <p className="text-body-lg">{playbook.intro}</p>
+      </div>
+      <ol className="bfcm-moves">
+        <li className="bfcm-move bfcm-move--open">
+          <div className="bfcm-wrap bfcm-move__row">
+            <span className="bfcm-move__num" aria-hidden>
+              1
+            </span>
+            <p className="bfcm-move__title">{playbook.open.title}</p>
+            <p className="text-body-md">{playbook.open.why}</p>
           </div>
-          <PeakDownloadButton
-            trigger="playbook_lock"
-            cardId={`move-${i + 2}`}
-            variant="unstyled"
-            className="bfcm-lock"
-            aria-label={`Move ${i + 2}, ${topic}: ${playbook.lockLabel}`}
-          >
-            <Lock aria-hidden /> {playbook.lockLabel}
-          </PeakDownloadButton>
         </li>
-      ))}
-    </ol>
+        {playbook.locked.map((topic, i) => (
+          <li key={topic} className="bfcm-move bfcm-move--locked">
+            <div className="bfcm-wrap bfcm-move__row">
+              <span className="bfcm-move__num" aria-hidden>
+                {i + 2}
+              </span>
+              <p className="bfcm-move__title">{topic}</p>
+              <div>
+                <PeakDownloadButton
+                  trigger="playbook_lock"
+                  cardId={`move-${i + 2}`}
+                  variant="unstyled"
+                  className="bfcm-lock bfcm-move__lock"
+                  aria-label={`Move ${i + 2}, ${topic}: ${playbook.lockLabel}`}
+                >
+                  <Lock aria-hidden /> {playbook.lockLabel}
+                </PeakDownloadButton>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="bfcm-wrap bfcm-playbook__close">
+        <p className="text-body-lg">{playbook.closingLine}</p>
+        <PeakDownloadButton trigger="insights_button" variant="yellow" className="peak-btn--lg">
+          {buttonLabel}
+        </PeakDownloadButton>
+      </div>
+    </section>
   );
 }
