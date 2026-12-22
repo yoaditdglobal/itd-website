@@ -82,8 +82,11 @@
 [data-anim="go"] .bfcm-split__half + .bfcm-split__half .bfcm-split__num { transition-delay: 0.25s; }
 
 /* ─── The race ───────────────────────────────────────────────────────────── */
-.bfcm-gap { background: var(--peak-cobalt); color: #fff; padding-block: 4rem; }
-.bfcm-gap__eyebrow { color: var(--peak-yellow); margin-bottom: 1rem; }
+.bfcm-gap { background: var(--peak-teal); color: var(--peak-navy); padding-block: 4rem; }
+.bfcm-gap__eyebrow { margin-bottom: 1rem; }
+.bfcm-gap .peak-link { color: var(--peak-navy); }
+.bfcm-gap .peak-link:hover { color: #fff; }
+.bfcm-gap .peak-link:focus-visible { outline-color: var(--peak-navy); }
 @media (min-width: 1024px) { .bfcm-gap { padding-block: 7rem; } }
 .bfcm-race { display: grid; gap: 2.5rem; margin-top: 3rem; }
 @media (min-width: 1024px) { .bfcm-race { gap: 3.5rem; margin-top: 5rem; } }
@@ -99,7 +102,7 @@
   white-space: nowrap;
 }
 @media (min-width: 768px) { .bfcm-race__lane { height: 6.5rem; padding-inline: 1.5rem; } }
-.bfcm-race__lane--one { background: rgba(255, 255, 255, 0.16); }
+.bfcm-race__lane--one { background: var(--peak-navy); color: #fff; }
 .bfcm-race__lane--one svg { width: 1.75rem; height: 1.75rem; }
 .bfcm-race__lane--two { margin-top: 0.5rem; background: #fff; color: var(--peak-navy); }
 .bfcm-race__lead {
@@ -119,7 +122,7 @@
 [data-anim="go"] .bfcm-race__lane--two { transition-duration: 1.5s; }
 [data-anim="go"] > div + div .bfcm-race__lane { transition-delay: 0.5s; }
 .bfcm-gap__foot { display: grid; gap: 1.5rem; margin-top: 2.5rem; justify-items: start; }
-.bfcm-gap__foot p { max-width: 34rem; color: rgba(255, 255, 255, 0.8); }
+.bfcm-gap__foot p { max-width: 34rem; }
 @media (min-width: 1024px) { .bfcm-gap__foot { grid-template-columns: 1.6fr 1fr; gap: 4rem; } }
 
 /* ─── Second carrier ─────────────────────────────────────────────────────── */
