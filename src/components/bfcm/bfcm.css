@@ -1,4 +1,5 @@
-/* /bfcm: full-width colour blocks and oversized type. Scoped; relies on the
+/* /bfcm: oversized type on two grounds only, navy and the light page
+   background; only the hero has a gradient. Yellow is kept for key figures and buttons. Scoped; relies on the
    --peak-* tokens from peak.css. Animations start from [data-anim="armed"],
    which BfcmInView only sets when motion is allowed. */
 
@@ -18,7 +19,7 @@
 .bfcm-page .bfcm-h2 { font-size: clamp(2.5rem, 5.6vw, 5.5rem); line-height: 0.96; letter-spacing: -0.045em; text-wrap: balance; }
 
 /* ─── Hero ───────────────────────────────────────────────────────────────── */
-.bfcm-hero { background: var(--peak-navy); color: #fff; overflow: hidden; }
+.bfcm-hero { background: radial-gradient(75% 85% at 100% 100%, color-mix(in oklab, var(--peak-teal) 48%, transparent), transparent) no-repeat, var(--peak-navy); color: #fff; overflow: hidden; }
 .bfcm-hero__top { padding-top: 3rem; padding-bottom: 2.5rem; }
 .bfcm-hero__eyebrow { color: var(--peak-yellow); }
 .bfcm-page .bfcm-hero__h1 {
@@ -29,9 +30,8 @@
   letter-spacing: -0.055em;
   text-wrap: balance;
 }
-.bfcm-hero__base { background: var(--peak-teal); color: var(--peak-navy); }
 .bfcm-hero__grid { display: grid; gap: 2.5rem; padding-block: 2.25rem 3.5rem; }
-.bfcm-hero__copy { max-width: 34rem; font-weight: 500; }
+.bfcm-hero__copy { max-width: 34rem; }
 @media (min-width: 1024px) {
   .bfcm-hero__top { padding-block: 3.5rem 5.5rem; }
   .bfcm-hero__grid { grid-template-columns: 1fr minmax(0, 560px); gap: 4rem; padding-block: 3rem; }
@@ -46,16 +46,16 @@
   padding: 0.75rem 2.25rem;
   border: 0;
   border-radius: 0.5rem;
-  background: var(--peak-navy);
-  color: #fff;
+  background: var(--peak-yellow);
+  color: var(--peak-navy);
   font-size: 1.125rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
-.bfcm-btn:hover { background: #283054; }
-.bfcm-btn:focus-visible { outline: 3px solid var(--peak-yellow); outline-offset: 3px; }
+.bfcm-btn:hover { background: var(--peak-yellow-2); }
+.bfcm-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* ─── Market split ───────────────────────────────────────────────────────── */
 .bfcm-market__head,
@@ -66,11 +66,15 @@
   .bfcm-gap__head { grid-template-columns: 1.9fr 1fr; gap: 4rem; align-items: start; }
   .bfcm-market__head { padding-block: 7rem 4.5rem; }
 }
-.bfcm-split { margin: 0; overflow: hidden; background: var(--peak-navy); }
+/* Runs straight into .bfcm-gap: one navy stretch. */
+.bfcm-split {
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  background: var(--peak-navy);
+}
 @media (min-width: 768px) { .bfcm-split { display: grid; grid-template-columns: 1fr 1fr; } }
 .bfcm-split__half { padding: 3rem 1.25rem; }
-.bfcm-split__half:first-child { background: var(--peak-yellow); color: var(--peak-navy); }
-.bfcm-split__half + .bfcm-split__half { color: #fff; }
 .bfcm-split__half dd { margin: 1.25rem 0 0; max-width: 24rem; }
 @media (min-width: 768px) { .bfcm-split__half { padding: 5rem 2.5rem; } }
 @media (min-width: 1440px) {
@@ -84,19 +88,22 @@
   letter-spacing: -0.065em;
   white-space: nowrap;
 }
-.bfcm-split__half + .bfcm-split__half .bfcm-split__num { color: var(--peak-yellow); transform-origin: left bottom; }
+.bfcm-split__half:first-child .bfcm-split__num { color: var(--peak-yellow); }
 [data-anim="armed"] .bfcm-split__num { opacity: 0; transform: translateY(45%); }
 [data-anim="armed"] .bfcm-split__half + .bfcm-split__half .bfcm-split__num { transform: translateY(-70%); }
 [data-anim="go"] .bfcm-split__num { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
 [data-anim="go"] .bfcm-split__half + .bfcm-split__half .bfcm-split__num { transition-delay: 0.25s; }
 
 /* ─── The race ───────────────────────────────────────────────────────────── */
-.bfcm-gap { background: var(--peak-teal); color: var(--peak-navy); padding-block: 4rem; }
+.bfcm-gap {
+  margin-top: -1px; /* overlap: no light hairline between the two navy sections */
+  padding-block: 1.5rem 4rem;
+  color: #fff;
+  background: var(--peak-navy);
+}
+.bfcm-gap .bfcm-h2 { color: #fff; }
 .bfcm-gap__eyebrow { margin-bottom: 1rem; }
-.bfcm-gap .peak-link { color: var(--peak-navy); }
-.bfcm-gap .peak-link:hover { color: #fff; }
-.bfcm-gap .peak-link:focus-visible { outline-color: var(--peak-navy); }
-@media (min-width: 1024px) { .bfcm-gap { padding-block: 7rem; } }
+@media (min-width: 1024px) { .bfcm-gap { padding-block: 2rem 7rem; } }
 /* --lead drives the bar widths, --lead-count the figure. Registered so they
    can transition; single-carrier = 100, and the longest bar fills the track. */
 @property --lead { syntax: "<number>"; inherits: true; initial-value: 0; }
@@ -115,13 +122,13 @@
   max-width: 24rem;
   padding: 0.25rem;
   border-radius: 999px;
-  background: rgba(23, 27, 45, 0.14);
+  background: rgba(255, 255, 255, 0.12);
 }
 .bfcm-race__thumb {
   position: absolute;
   inset: 0.25rem calc(40% + 0.05rem) 0.25rem 0.25rem;
   border-radius: 999px;
-  background: var(--peak-navy);
+  background: #fff;
   transition: left 0.45s var(--race-ease), right 0.45s var(--race-ease);
 }
 .bfcm-race__switch[data-active="1"] .bfcm-race__thumb { left: calc(60% - 0.05rem); right: 0.25rem; }
@@ -132,14 +139,14 @@
   border: 0;
   border-radius: 999px;
   background: none;
-  color: var(--peak-navy);
+  color: #fff;
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.25s ease;
 }
-.bfcm-race__switch button[aria-pressed="true"] { color: #fff; }
+.bfcm-race__switch button[aria-pressed="true"] { color: var(--peak-navy); }
 .bfcm-race__switch button:focus-visible { outline: 3px solid var(--peak-yellow); outline-offset: 2px; }
 .bfcm-race__track { position: relative; margin-top: 1.5rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bfcm-race__lane {
@@ -152,7 +159,7 @@
   border-radius: 999px;
   white-space: nowrap;
 }
-.bfcm-race__lane--one { width: calc(100 * var(--unit)); background: var(--peak-navy); color: #fff; }
+.bfcm-race__lane--one { width: calc(100 * var(--unit)); background: rgba(255, 255, 255, 0.16); }
 .bfcm-race__lane--one svg { width: 1.5rem; height: 1.5rem; stroke-width: 1.5; transition: transform 0.45s var(--race-ease); }
 .bfcm-race__lane--two {
   width: calc((100 + var(--lead)) * var(--unit));
@@ -181,7 +188,7 @@
   width: calc((100 + var(--first-lead)) * var(--unit));
   margin-top: 0.5rem;
   padding: 0.5rem 0.625rem 0 0;
-  border-right: 2px solid var(--peak-navy);
+  border-right: 2px solid currentColor;
   text-align: right;
   line-height: 1.2;
   opacity: 0;
@@ -209,7 +216,7 @@
 @media (min-width: 1024px) { .bfcm-gap__foot { grid-template-columns: 1.6fr 1fr; gap: 4rem; } }
 
 /* ─── Second carrier ─────────────────────────────────────────────────────── */
-.bfcm-second { background: var(--peak-yellow); color: var(--peak-navy); padding-block: 4rem; overflow: hidden; }
+.bfcm-second { color: var(--peak-navy); padding-block: 4rem; overflow: hidden; }
 .bfcm-second .text-eyebrow { margin-bottom: 1rem; }
 @media (min-width: 1024px) { .bfcm-second { padding-block: 7rem; } }
 .bfcm-days { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1.75rem; }
@@ -222,7 +229,7 @@
   font-size: 6rem;
 }
 .bfcm-days li:nth-child(2) .bfcm-days__num { font-size: 7.5rem; }
-.bfcm-days__locked { background: var(--peak-navy); color: #fff; padding: 1.5rem; border-radius: 1rem; }
+.bfcm-days__locked { background: var(--peak-navy); color: #fff; padding: 1.5rem; border-radius: 1.75rem; }
 .bfcm-days__locked .bfcm-days__num { font-size: 8rem; color: var(--peak-yellow); }
 .bfcm-days__lock { margin-top: 1.25rem; }
 @media (min-width: 768px) {
@@ -262,19 +269,17 @@
 .bfcm-lock:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .bfcm-lock svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 
-/* ─── Flip cards: one colour each ────────────────────────────────────────── */
-.bfcm-cards { padding-block: 4rem; color: var(--peak-navy); }
+/* ─── Flip cards ────────────────────────────────────────── */
+.bfcm-cards { padding-block: 0 4rem; color: var(--peak-navy); }
 .bfcm-cards .bfcm-h2 { margin-bottom: 2.5rem; }
 @media (min-width: 1024px) {
-  .bfcm-cards { padding-block: 7rem; }
+  .bfcm-cards { padding-block: 1rem 7rem; }
   .bfcm-cards .bfcm-h2 { margin-bottom: 4rem; max-width: 60rem; }
 }
 .bfcm-cards .peak-flip { height: 21rem; }
 @media (min-width: 1024px) { .bfcm-cards .peak-flip { height: 27rem; } }
-.bfcm-cards .peak-flip__face { padding: 1.75rem; }
-.bfcm-cards .peak-flip__front { border: 0; background: var(--peak-teal); }
-.bfcm-cards .peak-flip:nth-child(2) .peak-flip__front { background: var(--peak-yellow); }
-.bfcm-cards .peak-flip:nth-child(3) .peak-flip__front { background: var(--peak-navy); color: #fff; }
+.bfcm-cards .peak-flip__face { padding: 1.75rem; border-radius: 1.75rem; }
+.bfcm-cards .peak-flip__front { border-color: rgba(21, 25, 43, 0.14); }
 .bfcm-cards .peak-flip__q { font-size: clamp(1.875rem, 2.9vw, 2.75rem); line-height: 1.02; letter-spacing: -0.035em; }
 .bfcm-cards .peak-flip__hint { color: inherit; font-size: 1rem; }
 .bfcm-cards .peak-flip__a { font-size: 1.25rem; line-height: 1.45; }
@@ -311,14 +316,13 @@
   .bfcm-move__row > :nth-child(3) { grid-column: 3; }
   .bfcm-move__num { font-size: 9rem; }
 }
-.bfcm-move--open { background: var(--peak-yellow); color: var(--peak-navy); }
-.bfcm-move--locked { border-bottom: 1px solid rgba(255, 255, 255, 0.2); transition: background-color 0.2s ease; }
+.bfcm-move { border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+.bfcm-move--open { border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.bfcm-move--open .bfcm-move__num { color: var(--peak-yellow); }
+.bfcm-move--locked { transition: background-color 0.2s ease; }
 .bfcm-move--locked .bfcm-move__num { color: var(--peak-teal); }
-@media (hover: hover) { .bfcm-move--locked:hover { background: var(--peak-navy-2); } }
+@media (hover: hover) { .bfcm-move--locked:hover { background: rgba(255, 255, 255, 0.05); } }
 .bfcm-playbook__close { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; }
 
-/* Talk band: teal here, so it does not merge with the navy playbook. */
-.bfcm-page .peak-talk { background: var(--peak-teal); }
-.bfcm-page .peak-talk :is(h2, p, .peak-talk__link) { color: var(--peak-navy); }
-.bfcm-page .peak-talk .peak-talk__link:hover { color: #fff; }
-.bfcm-page .peak-talk .peak-btn--yellow:focus-visible { outline-color: var(--peak-navy); }
+/* Talk band: carries straight on from the navy playbook. */
+.bfcm-page .peak-talk { margin-top: -1px; background: var(--peak-navy); }
