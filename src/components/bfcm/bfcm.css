@@ -2,6 +2,15 @@
    --peak-* tokens from peak.css. Animations start from [data-anim="armed"],
    which BfcmInView only sets when motion is allowed. */
 
+/* No cobalt on this page: shared /peak parts (buttons, links, focus rings) turn
+   navy here and in the portaled download form. */
+.peak-tokens.bfcm-page,
+.peak-tokens[data-analytics-location="bfcm_form"] { --peak-cobalt: var(--peak-navy); }
+.bfcm-page .peak-btn--cobalt:hover,
+[data-analytics-location="bfcm_form"] .peak-btn--cobalt:hover { background: #283054; }
+[data-analytics-location="bfcm_form"] .peak-form__secondary:hover { color: #283054; }
+[data-analytics-location="bfcm_form"] :is(input, select):focus { box-shadow: 0 0 0 3px rgba(58, 158, 165, 0.35); }
+
 .bfcm-wrap { max-width: 90rem; margin-inline: auto; padding-inline: 1.25rem; }
 @media (min-width: 768px) { .bfcm-wrap { padding-inline: 2.5rem; } }
 
@@ -191,7 +200,7 @@
 .bfcm-cards .peak-flip__face { padding: 1.75rem; }
 .bfcm-cards .peak-flip__front { border: 0; background: var(--peak-teal); }
 .bfcm-cards .peak-flip:nth-child(2) .peak-flip__front { background: var(--peak-yellow); }
-.bfcm-cards .peak-flip:nth-child(3) .peak-flip__front { background: var(--peak-cobalt); color: #fff; }
+.bfcm-cards .peak-flip:nth-child(3) .peak-flip__front { background: var(--peak-navy); color: #fff; }
 .bfcm-cards .peak-flip__q { font-size: clamp(1.875rem, 2.9vw, 2.75rem); line-height: 1.02; letter-spacing: -0.035em; }
 .bfcm-cards .peak-flip__hint { color: inherit; font-size: 1rem; }
 .bfcm-cards .peak-flip__a { font-size: 1.25rem; line-height: 1.45; }
@@ -234,7 +243,8 @@
 @media (hover: hover) { .bfcm-move--locked:hover { background: var(--peak-navy-2); } }
 .bfcm-playbook__close { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; }
 
-/* Talk band: cobalt here, so it doesn't merge with the navy playbook. */
-.bfcm-page .peak-talk { background: var(--peak-cobalt); }
-.bfcm-page .peak-talk .text-white\/60,
-.bfcm-page .peak-talk .text-white\/75 { color: rgba(255, 255, 255, 0.88); }
+/* Talk band: teal here, so it does not merge with the navy playbook. */
+.bfcm-page .peak-talk { background: var(--peak-teal); }
+.bfcm-page .peak-talk :is(h2, p, .peak-talk__link) { color: var(--peak-navy); }
+.bfcm-page .peak-talk .peak-talk__link:hover { color: #fff; }
+.bfcm-page .peak-talk .peak-btn--yellow:focus-visible { outline-color: var(--peak-navy); }
