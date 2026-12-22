@@ -38,8 +38,8 @@ export default function PeakPage() {
 
       <div className="peak-skin peak-tokens">
         <PeakProvider
+          delivery="email"
           edition={PEAK.edition}
-          reportPath={PEAK.reportPath}
           stickyLabel={peakLabel(PEAK.labels.sticky)}
           images={{ cover: PEAK.coverImage, spread: PEAK.previewImage }}
           copy={{
@@ -52,6 +52,7 @@ export default function PeakPage() {
             submit: PEAK.dialog.submit,
             successTitle: PEAK.dialog.successTitle,
             successLine: PEAK.dialog.successLine,
+            successFallbackLine: PEAK.dialog.successFallbackLine,
             successButton: PEAK.dialog.successButton,
             successSecondary: PEAK.dialog.successSecondary,
           }}

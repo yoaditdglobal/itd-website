@@ -193,7 +193,7 @@ export const PEAK = {
   dialog: {
     /** `{year}` is replaced with `edition`. */
     title: "Get the Peak {year} report",
-    sub: "Tell us where to send it. The download opens straight away.",
+    sub: "Tell us where to send it. It arrives by email in a minute or two.",
     insideHeading: "Inside the report",
     inside: [
       "Week-by-week volumes from last peak",
@@ -203,8 +203,11 @@ export const PEAK = {
     freeMailHint: "A work email helps us send the right follow-up.",
     optIn: "Send me ITD's shipping insights by email. You can unsubscribe at any time.",
     submit: "Send me the report",
-    successTitle: "It's ready",
-    successLine: "Your report is ready to download, and we've emailed you a copy.",
+    successTitle: "Check your inbox",
+    /** `{email}` is replaced with the address entered. */
+    successLine: "We've sent the report to {email}. It should arrive in a minute or two.",
+    /** Shown with the download button only if the email could not be sent. */
+    successFallbackLine: "We couldn't email it just now, so you can download it here.",
     successButton: "Download Now",
     successSecondary: "Talk to our team",
   },

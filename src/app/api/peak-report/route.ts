@@ -9,6 +9,7 @@ import { postLeadToWebhook } from "@/lib/server/webhook";
 import type { MailAttachment } from "@/lib/server/email";
 import { PEAK } from "@/lib/peak-config";
 import { BFCM } from "@/lib/bfcm-config";
+import type { ReportDelivery } from "@/components/peak/peak-types";
 import { RATE_CHECKER_URL, SITE_URL } from "@/lib/site-config";
 
 /**
@@ -37,8 +38,9 @@ const REPORTS = {
     page: "/peak",
     leadSource: "Peak Report",
     form: "peak_report",
-    /** The form unlocks the PDF on the page and emails a copy. */
-    delivery: "download",
+    /** Emailed only, like BFCM. */
+    delivery: "email" as ReportDelivery,
+    quoteUrl: `${RATE_CHECKER_URL}?utm_source=peak_report&utm_medium=email&utm_campaign=peak_2026&utm_content=get_quote`,
     summary: "It covers last peak week by week, with what each spike means for your courier plan.",
   },
   // Shares Peak's CRM scenario and sheet, so the edition label names the report.
@@ -52,7 +54,7 @@ const REPORTS = {
     form: "bfcm_report",
     /** Emailed only, so the lead needs a real inbox. The response carries the
      *  PDF link only when the email could not be sent. */
-    delivery: "email",
+    delivery: "email" as ReportDelivery,
     /** Get Quote button in the report email: the rate checker, tagged so its
      *  leads trace back to this report. */
     quoteUrl: `${RATE_CHECKER_URL}?utm_source=bfcm_report&utm_medium=email&utm_campaign=bfcm_2026&utm_content=get_quote`,
@@ -231,7 +233,7 @@ export async function POST(request: Request) {
     summary: report.summary,
     reportUrl,
     attachedOnly: report.delivery === "email" && attachments.length > 0,
-    quoteUrl: "quoteUrl" in report ? report.quoteUrl : undefined,
+    quoteUrl: report.quoteUrl,
   };
   const sendReport = () =>
     emailSubmitter({
