@@ -37,7 +37,7 @@ export default function IntegrationDetail({
           </nav>
 
           <div className="flex flex-col md:flex-row md:items-center gap-6">
-            <IntegrationLogo name={name} logo={logo} size="md" fit="contain" className="flex-shrink-0" />
+            <IntegrationLogo name={name} logo={logo} size="md" className="flex-shrink-0" />
             <div className="flex-1">
               {chip && (
                 <span className="inline-block text-eyebrow text-accent-secondary mb-2">{chip}</span>
