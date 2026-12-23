@@ -56,8 +56,8 @@ CRM side: prospects ("Not yet") → Make webhook (`leadType: "prospect"`) + Zoho
 with `Lead_Source "Peak Report"` (add that value to the Zoho picklist) and a "NEW Peak
 report lead" email; customers ("Yes, I'm a customer") → webhook only
 (`leadType: "existing_customer"`, no Zoho Lead) + "Customer downloaded the Peak report"
-to `PEAK_AM_NOTIFY_EMAIL`. Both get the report email. The PDF under `/reports/*` is
-`X-Robots-Tag: noindex` (netlify.toml) so it can't rank and bypass the page.
+to `PEAK_AM_NOTIFY_EMAIL`. Both get the report email. The PDF lives in
+`server-assets/reports/` (not `public/`), so it has no URL and is only ever emailed.
 
 ### BFCM report (`/bfcm`)
 

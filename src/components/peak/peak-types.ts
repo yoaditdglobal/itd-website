@@ -140,7 +140,7 @@ export type PeakReportRequest = {
 
 export type PeakReportResponse = {
   success: true;
-  /** Absent when the report is delivered by email only. */
+  /** Only for a "download" report; the current reports are email-only and never send one. */
   reportUrl?: string;
   /** The report email was accepted for sending. */
   emailed?: boolean;

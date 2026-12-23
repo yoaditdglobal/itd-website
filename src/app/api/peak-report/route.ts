@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimit, clientIp } from "@/lib/server/rate-limit";
@@ -10,16 +12,17 @@ import type { MailAttachment } from "@/lib/server/email";
 import { PEAK } from "@/lib/peak-config";
 import { BFCM } from "@/lib/bfcm-config";
 import type { ReportDelivery } from "@/components/peak/peak-types";
-import { RATE_CHECKER_URL, SITE_URL } from "@/lib/site-config";
+import { RATE_CHECKER_URL } from "@/lib/site-config";
 
 /**
  * POST /api/peak-report — the lead gate for the gated reports: Peak (/peak)
  * and BFCM (/bfcm). `context.report` picks a REPORTS entry; absent = Peak.
  *
  * Flow: rate limit → validate → honeypot → Make webhook (Zoho CRM) → team
- * notification + report email, degrading gracefully at every step. The visitor
- * ALWAYS gets the report even if the webhook and email both fail (the response
- * carries `reportUrl`; for an email-only report, only when the email failed), and the lead is never lost: a failed webhook still
+ * report email + team notification, degrading gracefully at every step. The
+ * report is ONLY ever emailed: the PDF has no public URL and the response never
+ * carries a link. If the email fails, the page says the team will send it and
+ * the team email is flagged. The lead is never lost: a failed webhook still
  * emails the team.
  *
  * CRM is handled entirely by the Make scenario behind PEAK_LEAD_WEBHOOK_URL,
@@ -34,7 +37,7 @@ const REPORTS = {
     edition: PEAK.edition,
     /** Edition as sent to the CRM, sheet and team email. */
     editionLabel: PEAK.edition as string,
-    reportPath: PEAK.reportPath,
+    reportFile: PEAK.reportFile,
     page: "/peak",
     leadSource: "Peak Report",
     form: "peak_report",
@@ -48,7 +51,7 @@ const REPORTS = {
     name: "BFCM",
     edition: BFCM.edition,
     editionLabel: `BFCM ${BFCM.edition}`,
-    reportPath: BFCM.reportPath,
+    reportFile: BFCM.reportFile,
     page: "/bfcm",
     leadSource: "BFCM Report",
     form: "bfcm_report",
@@ -99,19 +102,15 @@ const peakSchema = z.object({
 });
 
 /**
- * Load the report PDF as an email attachment — best-effort. Fetched from the
- * same deployment's public path so it works on preview and prod alike; any
- * failure (or an oversized file) just falls back to the download link in the
- * email body, so it never blocks delivery.
+ * Load the report PDF as an email attachment. The PDFs live in
+ * `server-assets/reports/` — outside `public/`, so there is no URL for them
+ * and the email is the only way to get one. `next.config.ts` traces the folder
+ * into this route's function bundle. A missing or oversized file returns
+ * nothing; the caller then skips the prospect email and tells the team.
  */
-async function loadReportAttachment(request: Request, report: ReportConfig): Promise<MailAttachment[]> {
+async function loadReportAttachment(report: ReportConfig): Promise<MailAttachment[]> {
   try {
-    const proto = request.headers.get("x-forwarded-proto") || "https";
-    const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
-    const origin = host ? `${proto}://${host}` : SITE_URL;
-    const res = await fetch(`${origin}${report.reportPath}`, { signal: AbortSignal.timeout(6_000) });
-    if (!res.ok) return [];
-    const bytes = Buffer.from(await res.arrayBuffer());
+    const bytes = await readFile(path.join(process.cwd(), "server-assets", "reports", report.reportFile));
     if (bytes.byteLength === 0 || bytes.byteLength > 9_000_000) return [];
     return [
       {
@@ -151,18 +150,14 @@ export async function POST(request: Request) {
   const d = parsed.data;
   const ctx = d.context ?? {};
 
-  // The PDF location is server config — the client never chooses the path.
+  // Which PDF goes out is server config — the client never chooses the file.
   const report = REPORTS[ctx.report ?? "peak"];
-  const reportUrl = `${SITE_URL}${report.reportPath}`;
   const edition = report.editionLabel;
   const title = `${report.name} ${report.edition}`;
 
   // Honeypot triggered — pretend success, do nothing.
   if (d.website && d.website.length > 0) {
-    return NextResponse.json(
-      report.delivery === "email" ? { success: true, emailed: true } : { success: true, reportUrl },
-      { status: 201 },
-    );
+    return NextResponse.json({ success: true, emailed: true }, { status: 201 });
   }
 
   // Accepted: every path below answers success. Link it to the visit (best effort).
@@ -222,21 +217,20 @@ export async function POST(request: Request) {
       keepEmptyRows: true,
     });
 
-  // The report itself — emailed to the visitor with the PDF attached (best
-  // effort) and a download link in the body as the always-works fallback.
-  const attachments = await loadReportAttachment(request, report);
-  // Email-only reports go as an attachment with no link or button; the link
-  // comes back only if the PDF could not be attached.
+  // The report itself — emailed to the visitor as an attachment. There is no
+  // link to fall back on: if the PDF cannot be attached, no email goes to the
+  // visitor and the team is told to send it by hand.
+  const attachments = await loadReportAttachment(report);
   const ackFields = {
     firstName: d.firstName,
     title,
     summary: report.summary,
-    reportUrl,
-    attachedOnly: report.delivery === "email" && attachments.length > 0,
     quoteUrl: report.quoteUrl,
   };
   const sendReport = () =>
-    emailSubmitter({
+    attachments.length === 0
+      ? Promise.resolve(false)
+      : emailSubmitter({
       to: d.email,
       subject: `Your ${title} report from ITD Global`,
       html: peakReportAckHtml(ackFields),
@@ -304,24 +298,27 @@ export async function POST(request: Request) {
     getPeakWebhookUrl(),
   );
 
-  // Notify the team (so a dropped webhook never loses the lead) and email the
-  // report. Both are best-effort; the visitor's download never depends on them.
-  const [emailed, acknowledged, sheetDelivered] = await Promise.all([
-    notifyTeam(
-      webhookDelivered
-        ? undefined
-        : { intro: "Webhook delivery to the Peak CRM scenario failed — captured here as a fallback." },
-    ),
-    sendReport(),
+  // Email the report first, so the team email can say when it did not go out
+  // and needs sending by hand. Both are best-effort.
+  const acknowledged = await sendReport();
+  const intros = [
+    ...(acknowledged
+      ? []
+      : ["ACTION NEEDED: the report could not be emailed automatically. Please send it to this lead by hand."]),
+    ...(webhookDelivered
+      ? []
+      : ["Webhook delivery to the Peak CRM scenario failed — captured here as a fallback."]),
+  ];
+  const [emailed, sheetDelivered] = await Promise.all([
+    notifyTeam(intros.length ? { intro: intros.join(" ") } : undefined),
     sheetDelivery,
   ]);
 
   return NextResponse.json(
     {
       success: true,
-      // Email-only reports hand over the link only if the email failed, so the
-      // visitor is never left with nothing.
-      ...(report.delivery === "download" || !acknowledged ? { reportUrl } : {}),
+      // No link is ever returned: when the email fails the page says the team
+      // will send the report.
       emailed: acknowledged,
       persisted: webhookDelivered,
       webhookDelivered,

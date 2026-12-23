@@ -7,9 +7,10 @@
  * Components and the API route contain no year-specific values.
  *
  * ── Annual update steps ──────────────────────────────────────────────────
- * 1. Drop the new PDF, cover and takeaways images into public/reports/peak/
- *    (new filenames — next/image and browsers cache by URL).
- * 2. Update `edition`, `reportPath`, `coverImage`, `previewImage`, the curve
+ * 1. Drop the new PDF into server-assets/reports/peak/ (NOT public/: the PDF
+ *    is only ever emailed) and the cover and takeaways images into
+ *    public/reports/peak/ (new filenames — next/image and browsers cache by URL).
+ * 2. Update `edition`, `reportFile`, `coverImage`, `previewImage`, the curve
  *    `weeks` + `series` (weekly index, normal September week = 100, late
  *    September → late January), `blurFromIndex`, the `pin` label, `stat`,
  *    `captions` and the flip-card `back` answers.
@@ -36,7 +37,8 @@ export type RawSeries = {
 
 export const PEAK = {
   edition: "2026", // drives button labels, the storage key and analytics
-  reportPath: "/reports/peak/itd-peak-report-2026.pdf",
+  /** PDF under server-assets/reports/ (not public: it is only ever emailed). */
+  reportFile: "peak/itd-peak-report-2026.pdf",
   coverImage: "/reports/peak/peak-report-2026-cover.png", // 1754×1240
   previewImage: "/reports/peak/peak-report-2026-takeaways.png", // 1287×909, shown BLURRED only
 
@@ -207,7 +209,7 @@ export const PEAK = {
     /** `{email}` is replaced with the address entered. */
     successLine: "We've sent the report to {email}. It should arrive in a minute or two.",
     /** Shown with the download button only if the email could not be sent. */
-    successFallbackLine: "We couldn't email it just now, so you can download it here.",
+    successFallbackLine: "We couldn't email it just now. Our team will send it to you shortly.",
     successButton: "Download Now",
     successSecondary: "Talk to our team",
   },
