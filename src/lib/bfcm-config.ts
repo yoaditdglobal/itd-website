@@ -23,6 +23,13 @@ export const BFCM = {
 
   downloadLabel: "Download Now",
 
+  /** Standard closing section (Get Quote + Contact Sales), shared with the rest of the site. */
+  closing: {
+    headline: "See what a second carrier would cost you",
+    subtitle:
+      "The Parcel Rate Checker compares live carriers on the postcodes you ship from. Put in your dims, weight and current rate to see the gap.",
+  },
+
   hero: {
     eyebrow: "BFCM 2026 report",
     h1: "Who held on to their volume this Black Friday?",

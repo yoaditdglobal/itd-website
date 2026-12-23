@@ -5,7 +5,7 @@ import { getIntegrationsByType } from "@/lib/data";
 import { BFCM } from "@/lib/bfcm-config";
 import PeakProvider from "@/components/peak/PeakProvider";
 import PeakFlipCards from "@/components/peak/PeakFlipCards";
-import PeakDownloadButton from "@/components/peak/PeakDownloadButton";
+import ClosingCTA from "@/components/sections/ClosingCTA";
 import {
   BfcmDownload,
   BfcmGap,
@@ -90,16 +90,12 @@ export default function BfcmPage() {
 
           <div className="bg-bg-secondary" data-analytics-location="bfcm_faq">
             <FaqSection items={[...BFCM.faq]} heading="FAQ" />
-            <div className="px-4 pb-16 md:pb-20 -mt-4 text-center">
-              <PeakDownloadButton
-                trigger="faq_button"
-                variant="cobalt"
-                className="peak-btn--lg"
-                data-peak-faq-cta="true"
-              >
-                {BFCM.downloadLabel}
-              </PeakDownloadButton>
-            </div>
+          </div>
+
+          {/* The site's standard closing section, as on every other page.
+              data-peak-hide-sticky: the sticky download bar steps aside here. */}
+          <div data-peak-hide-sticky="true">
+            <ClosingCTA headline={BFCM.closing.headline} subtitle={BFCM.closing.subtitle} />
           </div>
         </PeakProvider>
       </div>
