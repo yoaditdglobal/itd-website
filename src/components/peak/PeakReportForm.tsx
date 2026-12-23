@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { FloatingLabelInput } from "@/components/ui/FloatingLabelInput";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LEAD_EVENT, leadParams } from "@/lib/analytics";
-import { isFreeMail, setUnlocked } from "./peak-storage";
+import { isFreeMail, setUnlocked, unlockId } from "./peak-storage";
 import type {
   CurveTabKey,
   PeakDialogCopy,
@@ -14,9 +14,11 @@ import type {
   PeakReportResponse,
   PeakTrigger,
   PeakUtms,
+  ReportDelivery,
+  ReportId,
 } from "./peak-types";
 
-type Field = "firstName" | "lastName" | "email" | "company" | "companyWebsite" | "weeklyVolume";
+type Field = "firstName" | "lastName" | "email" | "company" | "companyWebsite" | "postcode" | "weeklyVolume";
 
 export type FormValues = {
   firstName: string;
@@ -24,6 +26,7 @@ export type FormValues = {
   email: string;
   company: string;
   companyWebsite: string;
+  postcode: string;
   weeklyVolume: string;
   marketingOptIn: boolean;
   website: string; // honeypot
@@ -45,6 +48,7 @@ export function emptyValues(): FormState {
       email: "",
       company: "",
       companyWebsite: "",
+      postcode: "",
       weeklyVolume: "",
       marketingOptIn: false,
       website: "",
@@ -62,7 +66,8 @@ const MESSAGES: Record<Field, string> = {
   email: "Enter a valid email address",
   company: "Enter your company",
   companyWebsite: "Enter your company website",
-  weeklyVolume: "Enter your weekly parcel volume",
+  postcode: "Enter your postcode",
+  weeklyVolume: "Enter your parcels per week",
 };
 
 const LABELS: Record<Field, string> = {
@@ -71,10 +76,20 @@ const LABELS: Record<Field, string> = {
   email: "Work email",
   company: "Company",
   companyWebsite: "Company website",
-  weeklyVolume: "Weekly parcel volume",
+  postcode: "Postcode",
+  // Short enough to sit on one line in the half-width mobile field.
+  weeklyVolume: "Parcels per week",
 };
 
-const FIELD_ORDER: Field[] = ["firstName", "lastName", "email", "company", "companyWebsite", "weeklyVolume"];
+const FIELD_ORDER: Field[] = [
+  "firstName",
+  "lastName",
+  "email",
+  "company",
+  "companyWebsite",
+  "postcode",
+  "weeklyVolume",
+];
 
 /** Lenient domain check — accepts acme.com, www.acme.com, https://acme.co.uk/x. */
 function isLikelyDomain(s: string): boolean {
@@ -89,6 +104,8 @@ function validate(v: FormValues): Partial<Record<Field, string>> {
   if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = MESSAGES.email;
   if (!v.company.trim()) e.company = MESSAGES.company;
   if (!isLikelyDomain(v.companyWebsite)) e.companyWebsite = MESSAGES.companyWebsite;
+  // Lenient on purpose: overseas visitors have postal codes in other formats.
+  if (v.postcode.trim().length < 2) e.postcode = MESSAGES.postcode;
   if (!/\d/.test(v.weeklyVolume)) e.weeklyVolume = MESSAGES.weeklyVolume;
   return e;
 }
@@ -96,6 +113,8 @@ function validate(v: FormValues): Partial<Record<Field, string>> {
 type Props = {
   state: FormState;
   setState: Dispatch<SetStateAction<FormState>>;
+  report: ReportId;
+  delivery: ReportDelivery;
   edition: string;
   trigger: PeakTrigger;
   cardId?: string;
@@ -112,6 +131,8 @@ type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
 export default function PeakReportForm({
   state,
   setState,
+  report,
+  delivery,
   edition,
   trigger,
   cardId,
@@ -129,9 +150,15 @@ export default function PeakReportForm({
 
   const { values, touched, status } = state;
   const errors = validate(values);
-  // Soft validation: a field only shows its error once it's been left (blur) or
-  // after a submit attempt — never a wall of red the moment the dialog opens.
-  const showError = (f: Field) => (touched[f] || state.submitAttempt > 0) && errors[f];
+  // Soft validation, one thing at a time — never a wall of red:
+  //  - leaving a field flags it only if something was typed (a bad email), so
+  //    tabbing past an empty field doesn't nag;
+  //  - a submit attempt flags just the first field that needs attention and
+  //    moves focus there; from then on, fields the visitor leaves empty are
+  //    flagged as they go.
+  // An error clears the moment the value becomes valid.
+  const firstInvalid = FIELD_ORDER.find((f) => errors[f]);
+  const showError = (f: Field) => Boolean(errors[f]) && Boolean(touched[f]);
 
   useEffect(() => {
     if (status === "success") successRef.current?.focus();
@@ -141,21 +168,27 @@ export default function PeakReportForm({
     onFirstInteraction();
     setState((s) => ({ ...s, values: { ...s.values, [k]: v } }));
   };
-  const touch = (f: Field) => setState((s) => ({ ...s, touched: { ...s.touched, [f]: true } }));
+  const touch = (f: Field) =>
+    setState((s) =>
+      s.values[f].trim() || s.submitAttempt > 0
+        ? { ...s, touched: { ...s.touched, [f]: true } }
+        : s,
+    );
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === "submitting") return;
     setServerError(false);
     if (Object.keys(errors).length > 0) {
+      // Flag only that first field: the red must not hop to the next empty
+      // field while the visitor is still working down the form.
       setState((s) => ({
         ...s,
         submitAttempt: s.submitAttempt + 1,
-        touched: Object.fromEntries(FIELD_ORDER.map((f) => [f, true])),
+        touched: firstInvalid ? { ...s.touched, [firstInvalid]: true } : s.touched,
       }));
       // Quietly take the user to the first field that needs attention instead of
       // raising an alarming error summary above the form.
-      const firstInvalid = FIELD_ORDER.find((f) => errors[f]);
       if (firstInvalid) {
         requestAnimationFrame(() => document.getElementById(fid(firstInvalid))?.focus());
       }
@@ -170,12 +203,14 @@ export default function PeakReportForm({
       email: values.email.trim(),
       company: values.company.trim(),
       companyWebsite: values.companyWebsite.trim(),
+      postcode: values.postcode.trim(),
       weeklyVolume: values.weeklyVolume.trim(),
       marketingOptIn: values.marketingOptIn,
       website: values.website,
       context: {
+        report,
         reportEdition: edition,
-        curveTab,
+        curveTab: report === "peak" ? curveTab : undefined,
         trigger,
         cardId,
         pagePath,
@@ -194,7 +229,8 @@ export default function PeakReportForm({
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as PeakReportResponse;
-      const reportUrl = json.reportUrl;
+      const reportUrl = json.reportUrl ?? null;
+      if (delivery === "download" && !reportUrl) throw new Error("No report URL");
 
       // Lead conversion — pushed to the GTM dataLayer so existing GTM tags
       // receive it, like the contact form.
@@ -202,23 +238,37 @@ export default function PeakReportForm({
       w.dataLayer = w.dataLayer || [];
       w.dataLayer.push({
         event: LEAD_EVENT,
-        form_name: "peak_report",
-        ...leadParams("peak_report", {
+        form_name: `${report}_report`,
+        ...leadParams(`${report}_report`, {
           weekly_volume: values.weeklyVolume,
-          curve_tab: curveTab,
+          ...(report === "peak" ? { curve_tab: curveTab } : {}),
           trigger,
           report_edition: edition,
         }),
       });
 
-      setUnlocked(edition);
-      onSuccess(reportUrl);
+      // Email-only reports stay gated on the page: the PDF goes to the inbox.
+      if (delivery === "download" && reportUrl) {
+        setUnlocked(unlockId(report, edition));
+        onSuccess(reportUrl);
+      }
       setState((s) => ({ ...s, status: "success", reportUrl }));
     } catch {
       setServerError(true);
       setState((s) => ({ ...s, status: "error" }));
     }
   };
+
+  if (status === "success" && !state.reportUrl) {
+    // Email delivery: nothing to download here, the report is in the inbox.
+    return (
+      <div className="peak-form__success" role="status">
+        <Link ref={successRef} href={`/contact?source=${report}`} className="peak-link peak-form__secondary">
+          {copy.successSecondary}
+        </Link>
+      </div>
+    );
+  }
 
   if (status === "success" && state.reportUrl) {
     return (
@@ -233,7 +283,7 @@ export default function PeakReportForm({
         >
           {copy.successButton}
         </a>
-        <Link href="/contact?source=peak" className="peak-link peak-form__secondary">
+        <Link href={`/contact?source=${report}`} className="peak-link peak-form__secondary">
           {copy.successSecondary}
         </Link>
       </div>
@@ -308,20 +358,35 @@ export default function PeakReportForm({
           onBlur={() => touch("companyWebsite")}
           error={showError("companyWebsite") ? errors.companyWebsite : undefined}
         />
-        <FloatingLabelInput
-          id={fid("weeklyVolume")}
-          label={LABELS.weeklyVolume}
-          name="weeklyVolume"
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          required
-          value={values.weeklyVolume}
-          onChange={(e) => set("weeklyVolume", e.target.value.replace(/[^\d]/g, ""))}
-          onBlur={() => touch("weeklyVolume")}
-          error={showError("weeklyVolume") ? errors.weeklyVolume : undefined}
-          hint={!showError("weeklyVolume") ? "Parcels per week — numbers only" : undefined}
-        />
+        <div className="peak-form__row">
+          <FloatingLabelInput
+            id={fid("postcode")}
+            label={LABELS.postcode}
+            name="postcode"
+            autoComplete="postal-code"
+            autoCapitalize="characters"
+            maxLength={16}
+            required
+            value={values.postcode}
+            onChange={(e) => set("postcode", e.target.value.toUpperCase())}
+            onBlur={() => touch("postcode")}
+            error={showError("postcode") ? errors.postcode : undefined}
+          />
+          <FloatingLabelInput
+            id={fid("weeklyVolume")}
+            label={LABELS.weeklyVolume}
+            name="weeklyVolume"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            required
+            value={values.weeklyVolume}
+            onChange={(e) => set("weeklyVolume", e.target.value.replace(/[^\d]/g, ""))}
+            onBlur={() => touch("weeklyVolume")}
+            error={showError("weeklyVolume") ? errors.weeklyVolume : undefined}
+            hint={!showError("weeklyVolume") ? "Numbers only" : undefined}
+          />
+        </div>
 
         <label htmlFor={fid("optin")} className="peak-form__optin">
           <Checkbox
@@ -356,7 +421,7 @@ export default function PeakReportForm({
       {serverError && (
         <p role="alert" id={fid("error")} className="peak-form__server-error text-body-sm">
           Something went wrong on our side. Try again, or{" "}
-          <Link href="/contact?source=peak" className="underline underline-offset-2">
+          <Link href={`/contact?source=${report}`} className="underline underline-offset-2">
             contact us
           </Link>{" "}
           and we&rsquo;ll send it over.

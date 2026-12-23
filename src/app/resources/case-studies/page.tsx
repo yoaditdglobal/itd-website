@@ -109,7 +109,7 @@ export default async function CaseStudiesPage({
                           href={`/resources/case-studies/${st.slug}`}
                           className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.05] p-4 pr-5 shadow-[0_24px_60px_-28px_rgb(0_0_0/0.7)] backdrop-blur-md transition-colors hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                         >
-                          <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-white/20">
+                          <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl">
                             <IntegrationLogo name={st.brandName} logo={st.logo} size="fill" />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export default async function CaseStudiesPage({
                 <div className="relative max-w-3xl">
                   <div className="mb-6 flex items-center gap-3">
                     {featured.logo && (
-                      <span className="h-11 w-11 overflow-hidden rounded-xl bg-white ring-1 ring-white/20">
+                      <span className="h-11 w-11 overflow-hidden rounded-xl">
                         <IntegrationLogo name={featured.brandName} logo={featured.logo} size="fill" />
                       </span>
                     )}

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CONNEXX_SUPPORT_URL } from "@/lib/site-config";
+import type { ReportId } from "./peak-types";
 
 type Props = {
+  report?: ReportId;
   h2: string;
   /** Contains `{courierCount}`. */
   body: string;
@@ -18,7 +20,7 @@ type Props = {
  * the Connexx portal (CONNEXX_SUPPORT_URL) — customers are routed to their
  * account manager, not counted as new leads.
  */
-export default function PeakTalkBand({ h2, body, courierCount, buttonLabel, customerLine }: Props) {
+export default function PeakTalkBand({ report = "peak", h2, body, courierCount, buttonLabel, customerLine }: Props) {
   const text = body.replaceAll("{courierCount}", String(courierCount));
   const linkText = "Get Support in Connexx";
   const [before, after] = customerLine.includes(linkText)
@@ -26,12 +28,12 @@ export default function PeakTalkBand({ h2, body, courierCount, buttonLabel, cust
     : [customerLine, ""];
 
   return (
-    <section className="peak-talk" data-analytics-location="peak_talk">
+    <section className="peak-talk" data-analytics-location={`${report}_talk`}>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="text-display-lg text-white">{h2}</h2>
         <p className="text-body-lg text-white/75 mt-5">{text}</p>
         <div className="mt-8">
-          <Link href="/contact?source=peak" className="peak-btn peak-btn--yellow peak-btn--lg">
+          <Link href={`/contact?source=${report}`} className="peak-btn peak-btn--yellow peak-btn--lg">
             {buttonLabel} <ArrowRight aria-hidden />
           </Link>
         </div>

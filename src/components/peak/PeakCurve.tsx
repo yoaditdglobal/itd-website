@@ -598,7 +598,10 @@ export default function PeakCurve({
         </div>
 
         {/* Text alternative for assistive tech (locked tabs expose no values). */}
-        <table className="sr-only">
+        {/* The wrapper is what clips it: a table ignores sr-only's 1px width and
+            made the page scroll sideways on phones. */}
+        <div className="sr-only">
+        <table>
           <caption>Weekly parcel volume against a normal September week, {active.label}.</caption>
           <thead>
             <tr>
@@ -615,6 +618,7 @@ export default function PeakCurve({
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

@@ -104,7 +104,7 @@ export default function BrandSpotlight({ brands }: { brands: SpotlightBrand[] })
                   alt={`${b.name} logo`}
                   fill
                   sizes="40px"
-                  className="object-contain"
+                  className="object-cover"
                 />
               </span>
               <span className="min-w-0">
@@ -140,13 +140,13 @@ export default function BrandSpotlight({ brands }: { brands: SpotlightBrand[] })
         />
         <div key={active.name} className="brand-spotlight-in relative">
           <div className="flex items-center gap-3">
-            <span className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+            <span className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg">
               <Image
                 src={active.logo}
                 alt={`${active.name} logo`}
                 fill
                 sizes="48px"
-                className="object-contain p-1.5"
+                className="object-cover"
               />
             </span>
             <div>

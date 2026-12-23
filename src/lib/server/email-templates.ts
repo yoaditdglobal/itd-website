@@ -233,42 +233,71 @@ export function supportAckText(d: { fullName: string; ticketId: string; issueSum
   ].join("\n");
 }
 
-// ── Peak report (/peak) ──────────────────────────────────────────────────────
+// ── Gated reports (/peak, /bfcm) ──────────────────────────────────────────────────────
 
 export interface PeakReportAckFields {
   firstName?: string;
-  /** Report edition, e.g. "2026". */
-  year: string;
+  /** Report name and edition, e.g. "Peak 2026". */
+  title: string;
+  /** One sentence on what the report covers. */
+  summary: string;
   /** Absolute URL of the PDF. */
   reportUrl: string;
+  /** The PDF is attached and the email carries no link or button to it. */
+  attachedOnly?: boolean;
+  /** Rate checker link (with campaign UTMs). When set, the closing line is
+   *  replaced by two buttons: Get Quote and Contact Sales (Bookings). */
+  quoteUrl?: string;
 }
 
-/** Report delivery email sent to a /peak form submitter (prospect or customer). */
+/** Report delivery email sent to a /peak or /bfcm form submitter (prospect or customer). */
 export function peakReportAckHtml(d: PeakReportAckFields): string {
   const hi = d.firstName?.trim() ? `Hi ${esc(d.firstName.trim())},` : "Hi,";
-  const year = esc(d.year);
+  const title = esc(d.title);
   const url = esc(d.reportUrl);
-  const body = `              <h1 style="margin:0 0 16px;font-family:${FONT};font-size:25px;line-height:1.25;font-weight:700">Your Peak ${year} report</h1>
-              <p style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">${hi}</p>
-              <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
-                Here&rsquo;s your <a href="${url}" style="color:#1d3fb8;font-weight:600;text-decoration:underline">Peak ${year} report</a>. It covers last peak week by week, with what each spike means for your courier plan.
-              </p>
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0">
+  const intro = d.attachedOnly
+    ? `Your ${title} report is attached.`
+    : `Here&rsquo;s your <a href="${url}" style="color:#1d3fb8;font-weight:600;text-decoration:underline">${title} report</a>.`;
+  const button = d.attachedOnly
+    ? ""
+    : `              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0">
                 <tr>
                   <td style="border-radius:9999px;background-color:#1d3fb8">
                     <a href="${url}" style="display:inline-block;padding:12px 24px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:9999px">Open the report</a>
                   </td>
                 </tr>
               </table>
-              <p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
+`;
+  // Two buttons side by side; the cells stack on narrow screens.
+  const next = d.quoteUrl
+    ? `              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0">
+                <tr>
+                  <td style="border-radius:9999px;background-color:#1d3fb8">
+                    <a href="${esc(d.quoteUrl)}" style="display:inline-block;padding:12px 24px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:9999px">Get Quote</a>
+                  </td>
+                  <td width="12" style="font-size:0;line-height:0">&nbsp;</td>
+                  <td style="border-radius:9999px;border:1px solid #1d3fb8">
+                    <a href="${BOOKING}" style="display:inline-block;padding:11px 24px;font-family:${FONT};font-size:14px;font-weight:600;color:#1d3fb8;text-decoration:none;border-radius:9999px">Contact Sales</a>
+                  </td>
+                </tr>
+              </table>`
+    : `              <p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
                 If you&rsquo;d like to talk your plan through, reply to this email and our team will pick it up.
+              </p>`;
+  const body = `              <h1 style="margin:0 0 16px;font-family:${FONT};font-size:25px;line-height:1.25;font-weight:700">Your ${title} report</h1>
+              <p style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">${hi}</p>
+              <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
+                ${intro} ${esc(d.summary)}
               </p>
+${button}${next}
               <p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
                 <strong>ITD Global</strong>
               </p>`;
 
   return emailShell({
-    preheader: `Your Peak ${d.year} report is ready to download.`,
+    preheader: d.attachedOnly
+      ? `Your ${d.title} report is attached.`
+      : `Your ${d.title} report is ready to download.`,
     body,
   });
 }
@@ -279,10 +308,12 @@ export function peakReportAckText(d: PeakReportAckFields): string {
   return [
     hi,
     "",
-    `Here's your Peak ${d.year} report: ${d.reportUrl}`,
-    "It covers last peak week by week, with what each spike means for your courier plan.",
+    d.attachedOnly ? `Your ${d.title} report is attached.` : `Here's your ${d.title} report: ${d.reportUrl}`,
+    d.summary,
     "",
-    "If you'd like to talk your plan through, reply to this email and our team will pick it up.",
+    ...(d.quoteUrl
+      ? [`Get Quote: ${d.quoteUrl}`, `Contact Sales: ${BOOKING}`]
+      : ["If you'd like to talk your plan through, reply to this email and our team will pick it up."]),
     "",
     "ITD Global",
     SITE,

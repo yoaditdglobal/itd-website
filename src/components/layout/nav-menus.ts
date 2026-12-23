@@ -292,7 +292,7 @@ export const NAV_MENUS: readonly NavMenu[] = [
   {
     id: "resources",
     label: "Resources",
-    sectionBases: ["/resources", "/peak", "/help", "/track"],
+    sectionBases: ["/resources", "/peak", "/bfcm", "/help", "/track"],
     rail: {
       eyebrow: "Resources",
       defaultGroupId: "stories",
@@ -319,6 +319,7 @@ export const NAV_MENUS: readonly NavMenu[] = [
           icon: BookOpen,
           items: [
             { name: "Guides", desc: "Operator guides for UK shippers, importers and marketplace sellers", href: "/resources/guides" },
+            { name: "BFCM 2026 report", desc: "What multi-carrier shippers did differently over Black Friday and Cyber Monday", href: "/bfcm" },
             { name: "Peak report", desc: "Real parcel data across our customers: when volume lands and how to plan", href: "/peak" },
             { name: "Glossary", desc: "Plain-English definitions of logistics, customs and marketplace terms", href: "/resources/glossary" },
           ],
@@ -337,10 +338,10 @@ export const NAV_MENUS: readonly NavMenu[] = [
       ],
     },
     promo: {
-      title: "Know what peak will throw at you",
-      body: "Real parcel data across our customers. See when volume lands and plan your courier mix.",
-      cta: { label: "Explore", href: "/peak" },
-      art: { kind: "image", src: "/reports/peak/peak-report-2026-cover.png", alt: "", width: 1754, height: 1240 },
+      title: "Who held on to their volume this Black Friday?",
+      body: "See what multi-carrier shippers did differently, from over 2 million parcels.",
+      cta: { label: "Explore", href: "/bfcm" },
+      art: { kind: "image", src: "/reports/bfcm/bfcm-report-2026-cover-v2.png", alt: "", width: 1754, height: 1240 },
       tone: "navy",
     },
   },

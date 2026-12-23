@@ -68,6 +68,16 @@ export type PeakCurveConfig = {
   lockLabel: string;
 };
 
+/** Which gated report a page is for. Drives the API config, events and storage key. */
+export type ReportId = "peak" | "bfcm";
+
+/**
+ * How the visitor gets the PDF. "download": the form unlocks it on the page
+ * (and emails a copy). "email": it is only emailed, so a real inbox is needed;
+ * the page offers a download only if the email could not be sent.
+ */
+export type ReportDelivery = "download" | "email";
+
 /** What opened the dialog — sent with the lead and on `peak_form_open`. */
 export type PeakTrigger =
   | "hero"
@@ -75,7 +85,11 @@ export type PeakTrigger =
   | "curve_lock"
   | "flip_card"
   | "insights_button"
+  | "download_section"
   | "faq_button"
+  | "gap_link"
+  | "second_carrier_lock"
+  | "playbook_lock"
   | "sticky";
 
 export type PeakUtms = {
@@ -94,7 +108,10 @@ export type PeakDialogCopy = {
   optIn: string;
   submit: string;
   successTitle: string;
+  /** `{email}` is replaced with the address the visitor entered. */
   successLine: string;
+  /** Email delivery only: shown with a download button when the email failed. */
+  successFallbackLine?: string;
   successButton: string;
   successSecondary: string;
 };
@@ -105,13 +122,16 @@ export type PeakReportRequest = {
   email: string;
   company: string;
   companyWebsite: string;
+  postcode: string;
   weeklyVolume: string;
   marketingOptIn: boolean;
   /** Honeypot — must stay empty. */
   website?: string;
   context: {
+    report: ReportId;
     reportEdition: string;
-    curveTab: CurveTabKey;
+    /** /peak only. */
+    curveTab?: CurveTabKey;
     trigger: PeakTrigger;
     cardId?: string;
     pagePath: string;
@@ -120,7 +140,10 @@ export type PeakReportRequest = {
 
 export type PeakReportResponse = {
   success: true;
-  reportUrl: string;
+  /** Absent when the report is delivered by email only. */
+  reportUrl?: string;
+  /** The report email was accepted for sending. */
+  emailed?: boolean;
   persisted?: boolean;
   deduped?: boolean;
 };

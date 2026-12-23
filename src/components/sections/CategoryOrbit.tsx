@@ -61,14 +61,14 @@ export default function CategoryOrbit({ brands }: { brands: OrbitBrand[] }) {
                   }}
                 >
                   <div className="connexx-anim" style={{ animation: `${counter} ${durationS}s linear infinite` }}>
-                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] ring-1 ring-white/20">
+                    <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)]">
                       <Image
                         src={b.logo!}
                         alt=""
                         width={48}
                         height={48}
                         unoptimized
-                        className="h-full w-full object-contain"
+                        className="h-full w-full object-cover"
                       />
                     </span>
                   </div>

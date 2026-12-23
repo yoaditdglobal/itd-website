@@ -48,7 +48,7 @@ can segment them. Customers additionally fire `peak_customer_download`.
 | `peak_card_flip` | question card flipped to its answer | `card_id` (`monday` \| `first-scan` \| `returns`) |
 
 `trigger` values: `hero`, `hero_cover`, `curve_lock`, `flip_card`,
-`insights_button`, `faq_button`, `sticky`. Section `data-analytics-location`s for
+`insights_button`, `download_section` (/bfcm), `faq_button`, `sticky`. Section `data-analytics-location`s for
 `cta_click`: `peak_hero`, `peak_insights`, `peak_talk`, `peak_faq`, `peak_form`,
 `peak_sticky`.
 
@@ -58,6 +58,27 @@ report lead" email; customers ("Yes, I'm a customer") → webhook only
 (`leadType: "existing_customer"`, no Zoho Lead) + "Customer downloaded the Peak report"
 to `PEAK_AM_NOTIFY_EMAIL`. Both get the report email. The PDF under `/reports/*` is
 `X-Robots-Tag: noindex` (netlify.toml) so it can't rank and bypass the page.
+
+### BFCM report (`/bfcm`)
+
+Same gate, endpoint and events with a `bfcm_` prefix (`bfcm_form_open`,
+`bfcm_form_start`, `bfcm_report_download`, `bfcm_card_flip`) and
+`form_name` / `lead_source` = `bfcm_report`. No curve events or `curve_tab`. Extra
+`trigger` values: `gap_link`, `second_carrier_lock`, `playbook_lock`. Content lives in
+`src/lib/bfcm-config.ts`. Leads use Peak's Make scenario and Google Sheet, told apart by
+`leadSource: "BFCM Report"` and `reportEdition: "BFCM 2026"`.
+
+**Make → Zoho mapping (both reports).** The route posts flat keys; the scenario must map
+them all, or the Lead arrives with a name and email only: `firstName` → First Name,
+`lastName` → Last Name, `email` → Email, `company` → Company, `companyWebsite` → Website,
+`postcode` → Postal Code (`Zip_Code`), `currentVolume` → Current Volume, `description` →
+Description, `leadSource` → Lead Source (not a fixed "Peak Report"). "BFCM Report" must
+exist in the Zoho Lead Source picklist.
+
+**Both reports are email-only.** The form does not unlock a download: the PDF is emailed
+(`delivery: "email"` in `/api/peak-report`), the page stays gated and the PDF path is not
+in the page. A download button appears only if the email could not be sent, so
+`peak_report_download` / `bfcm_report_download` fire only in that fallback. Count report leads on `generate_lead`.
 
 **GA4 admin to-do (can't be done from code):** register `curve_tab`, `trigger`,
 `report_edition`, `tab`, `card_id` and `customer` as event-scoped custom dimensions;

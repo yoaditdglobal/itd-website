@@ -114,7 +114,7 @@ export default function CarrierIntegrationsPage() {
                         className="absolute -inset-2 rounded-3xl opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
                         style={{ background: withAlpha(brandOf(c), 0.55) }}
                       />
-                      <span className="relative block h-full w-full overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-18px_rgb(0_0_0/0.7)] ring-1 ring-white/15 transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
+                      <span className="relative block h-full w-full overflow-hidden rounded-2xl shadow-[0_18px_40px_-18px_rgb(0_0_0/0.7)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:transform-none">
                         <IntegrationLogo name={c.name} logo={c.logo} size="fill" />
                       </span>
                     </Link>

@@ -53,6 +53,8 @@ const COLUMNS = [
   ["utmMedium", "UTM medium"],
   ["utmCampaign", "UTM campaign"],
   ["utmContent", "UTM content"],
+  // New columns go last so existing rows stay aligned with the header.
+  ["postcode", "Postcode"],
 ];
 
 function doPost(e) {

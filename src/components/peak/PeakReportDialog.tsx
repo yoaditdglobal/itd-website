@@ -14,11 +14,20 @@ import {
 } from "@/components/ui/dialog";
 import { track } from "@/lib/analytics";
 import PeakReportForm, { emptyValues, type FormState } from "./PeakReportForm";
-import type { CurveTabKey, PeakDialogCopy, PeakTrigger, PeakUtms } from "./peak-types";
+import type {
+  CurveTabKey,
+  PeakDialogCopy,
+  PeakTrigger,
+  PeakUtms,
+  ReportDelivery,
+  ReportId,
+} from "./peak-types";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  report: ReportId;
+  delivery: ReportDelivery;
   edition: string;
   trigger: PeakTrigger;
   cardId?: string;
@@ -46,6 +55,8 @@ type Props = {
 export default function PeakReportDialog({
   open,
   onOpenChange,
+  report,
+  delivery,
   edition,
   trigger,
   cardId,
@@ -59,6 +70,12 @@ export default function PeakReportDialog({
 }: Props) {
   const [form, setForm] = useState<FormState>(() => emptyValues());
   const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Email delivery that had to fall back to a download gets its own line.
+  const successLine =
+    delivery === "email" && form.reportUrl && copy.successFallbackLine
+      ? copy.successFallbackLine
+      : copy.successLine.replace("{email}", form.values.email.trim());
   const startedRef = useRef(false);
 
   // `peak_form_start` fires once per open.
@@ -68,7 +85,7 @@ export default function PeakReportDialog({
   const onFirstInteraction = () => {
     if (startedRef.current) return;
     startedRef.current = true;
-    track("peak_form_start", { trigger });
+    track(`${report}_form_start`, { trigger });
   };
 
   return (
@@ -77,7 +94,7 @@ export default function PeakReportDialog({
         <DialogOverlay className="peak-dialog__overlay" />
         <DialogPrimitive.Content
           className="peak-tokens peak-dialog"
-          data-analytics-location="peak_form"
+          data-analytics-location={`${report}_form`}
           onOpenAutoFocus={(e) => {
             // Land on the title, not the first input (no keyboard pop on mobile).
             e.preventDefault();
@@ -126,12 +143,14 @@ export default function PeakReportDialog({
               {form.status === "success" ? copy.successTitle : copy.title}
             </DialogTitle>
             <DialogDescription className="peak-dialog__sub text-body-md">
-              {form.status === "success" ? copy.successLine : copy.sub}
+              {form.status === "success" ? successLine : copy.sub}
             </DialogDescription>
 
             <PeakReportForm
               state={form}
               setState={setForm}
+              report={report}
+              delivery={delivery}
               edition={edition}
               trigger={trigger}
               cardId={cardId}

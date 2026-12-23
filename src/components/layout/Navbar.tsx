@@ -75,7 +75,6 @@ export default function Navbar() {
   // The menu whose content the panel shows. Kept across close so the panel
   // doesn't go blank during its 180ms fade-out.
   const [renderedMenuId, setRenderedMenuId] = useState<NavMenuId | null>(null);
-  const [openCount, setOpenCount] = useState(0);
   const [mobileAccordion, setMobileAccordion] = useState<string | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -193,7 +192,6 @@ export default function Navbar() {
     // Side effects stay outside state updaters — React double-invokes
     // updaters in dev, which would flip the ref twice and break the absorb.
     hoverOpenedRef.current = viaHover;
-    if (openDropdown !== id) setOpenCount((c) => c + 1);
     setRenderedMenuId(id);
     setOpenDropdown(id);
   };
@@ -250,7 +248,7 @@ export default function Navbar() {
       if (openDropdown !== id) return;
       if (e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey)) {
         const first = document.querySelector<HTMLElement>(
-          `#${PANEL_ID} [role="tab"][tabindex="0"], #${PANEL_ID} a[href]`,
+          `#${PANEL_ID} [data-current] [role="tab"][tabindex="0"], #${PANEL_ID} [data-current] a[href]`,
         );
         if (first) {
           e.preventDefault();
@@ -390,7 +388,6 @@ export default function Navbar() {
           id={PANEL_ID}
           menu={renderedMenu}
           open={openDropdown !== null}
-          openCount={openCount}
           labelledBy={renderedMenuId ? `nav-trigger-${renderedMenuId}` : undefined}
           onLinkClick={closeMenu}
           onEscapeToTrigger={() => {

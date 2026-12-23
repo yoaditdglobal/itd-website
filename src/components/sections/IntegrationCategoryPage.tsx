@@ -207,7 +207,7 @@ export default function IntegrationCategoryPage({
                   {/* Spaced, not overlapped: overlapping clipped wide marks ("Ets", "eba"). */}
                   <div className="flex gap-1.5">
                     {withLogos.slice(0, 6).map((i) => (
-                      <span key={i.id} className="h-9 w-9 overflow-hidden rounded-xl bg-white ring-1 ring-white/20">
+                      <span key={i.id} className="h-9 w-9 overflow-hidden rounded-xl">
                         <IntegrationLogo name={i.name} logo={i.logo} size="fill" />
                       </span>
                     ))}

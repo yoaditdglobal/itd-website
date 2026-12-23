@@ -62,8 +62,8 @@ export default function NavPromoCard({ promo, surface = "panel" }: Props) {
         {promo.art.kind === "logos" && (
           <div className="flex flex-wrap gap-2">
             {promo.art.logos.map((l) => (
-              <div key={l.name} className="rounded-md bg-white p-1 ring-1 ring-border">
-                <IntegrationLogo name={l.name} logo={l.logo} size="sm" />
+              <div key={l.name} className="h-12 w-12 overflow-hidden rounded-md ring-1 ring-black/5">
+                <IntegrationLogo name={l.name} logo={l.logo} size="fill" fit="cover" />
               </div>
             ))}
           </div>

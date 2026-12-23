@@ -54,12 +54,12 @@ export default function YodelInpostArticlePage() {
               <ArrowLeft className="w-4 h-4" /> Carrier topics
             </Link>
             <div className="flex items-center gap-4 mb-5">
-              <span className="inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-border bg-white p-2">
+              <span className="block h-14 w-14 shrink-0 overflow-hidden rounded-xl ring-1 ring-black/5">
                 <IntegrationLogo
                   name="InPost"
                   logo="/logos/carriers/inpost-icon.png"
-                  size="sm"
-                  fit="contain"
+                  size="fill"
+                  fit="cover"
                 />
               </span>
               <span className="text-eyebrow text-accent">Carrier update</span>

@@ -15,7 +15,6 @@ import type { Theme } from "@/lib/page-themes";
 export function AboutSplit({
   name,
   logo,
-  logoFill,
   theme,
   eyebrow,
   paragraphs,
@@ -42,9 +41,9 @@ export function AboutSplit({
               {logo && (
                 <div className="mt-8 hidden items-center gap-3 lg:flex">
                   <span
-                    className={`relative h-14 w-14 overflow-hidden rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.08)] ring-1 ring-black/5 ${logoFill ? "" : "bg-white"}`}
+                    className={`relative h-14 w-14 overflow-hidden rounded-2xl shadow-[0_1px_2px_rgb(15_23_42/0.08)] ring-1 ring-black/5`}
                   >
-                    <Image src={logo} alt="" fill sizes="56px" className={logoFill ? "object-cover" : "object-contain p-2"} />
+                    <Image src={logo} alt="" fill sizes="56px" className="object-cover" />
                   </span>
                   <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, ${theme.accent}55, transparent)` }} />
                 </div>

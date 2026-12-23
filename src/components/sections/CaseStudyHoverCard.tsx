@@ -39,8 +39,8 @@ export default function CaseStudyHoverCard({ cs }: { cs: CaseStudyPreview }) {
   return (
     <div className="w-80 rounded-xl border border-border bg-white p-4 shadow-xl">
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-md border border-border bg-white p-1">
-          <IntegrationLogo name={cs.brandName} logo={cs.logo} size="sm" />
+        <span className="block h-10 w-10 shrink-0 overflow-hidden rounded-md ring-1 ring-black/5">
+          <IntegrationLogo name={cs.brandName} logo={cs.logo} size="fill" fit="cover" />
         </span>
         <p className="text-label text-text-primary">{cs.brandName}</p>
       </div>

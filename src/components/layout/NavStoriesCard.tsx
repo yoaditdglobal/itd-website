@@ -10,6 +10,8 @@ type Props = {
   stories: NavStory[];
   /** `panel` = the desktop mega menu's right column; `mobile` = inside the dark overlay. */
   surface?: "panel" | "mobile";
+  /** False while the menu holding the card is out of view: rotation waits. */
+  active?: boolean;
 };
 
 const ROTATE_MS = 5000;
@@ -19,21 +21,24 @@ const ROTATE_MS = 5000;
  * brand, headline result, one-liner), the whole slide a click-through to the
  * case-study page. Auto-advances while the menu is open; pauses on hover or
  * focus, stops once the visitor picks a slide with the dots, and never
- * auto-advances under prefers-reduced-motion. No framer-motion — the slide
- * entrance is the `.nav-story-slide` CSS animation keyed on the slug.
+ * auto-advances under prefers-reduced-motion. No framer-motion.
+ *
+ * Every slide stays mounted, stacked in one grid cell, so the card is always
+ * as tall as its longest story. Rendering one slide at a time changed the
+ * card's height on each rotation, and with it the whole mega panel's.
  */
-export default function NavStoriesCard({ stories, surface = "panel" }: Props) {
+export default function NavStoriesCard({ stories, surface = "panel", active = true }: Props) {
   const mobile = surface === "mobile";
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [manual, setManual] = useState(false);
 
   useEffect(() => {
-    if (paused || manual || stories.length < 2) return;
+    if (!active || paused || manual || stories.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setInterval(() => setIndex((i) => (i + 1) % stories.length), ROTATE_MS);
     return () => window.clearInterval(t);
-  }, [paused, manual, stories.length]);
+  }, [active, paused, manual, stories.length]);
 
   const story = stories[index];
   if (!story) return null;
@@ -51,7 +56,16 @@ export default function NavStoriesCard({ stories, surface = "panel" }: Props) {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <Link key={story.slug} href={href} className="nav-story-slide group block flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg">
+      <div className="grid flex-1">
+      {stories.map((story, i) => (
+      <Link
+        key={story.slug}
+        href={`/resources/case-studies/${story.slug}`}
+        data-current={i === index || undefined}
+        inert={i !== index}
+        aria-hidden={i !== index}
+        className="nav-story-slide col-start-1 row-start-1 group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+      >
         <span className={`relative block aspect-[16/9] overflow-hidden rounded-lg ${mobile ? "ring-1 ring-white/10" : ""}`}>
           <Image
             src={story.image}
@@ -80,6 +94,8 @@ export default function NavStoriesCard({ stories, surface = "panel" }: Props) {
           {story.blurb}
         </span>
       </Link>
+      ))}
+      </div>
 
       {stories.length > 1 && (
         <div className="mt-4 flex items-center gap-1.5" role="tablist" aria-label="Customer stories">

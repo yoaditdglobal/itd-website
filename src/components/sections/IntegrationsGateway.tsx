@@ -43,7 +43,7 @@ export default function IntegrationsGateway({
               const href = entityHref(l.name);
               const inner = (
                 <>
-                  <IntegrationLogo name={l.name} logo={l.logo} size="sm" fit="contain" />
+                  <IntegrationLogo name={l.name} logo={l.logo} size="sm" />
                   <span className="text-sm font-medium text-text-primary">{l.name}</span>
                 </>
               );

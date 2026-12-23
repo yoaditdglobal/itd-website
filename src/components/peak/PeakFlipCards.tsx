@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { RotateCw, RotateCcw } from "lucide-react";
 import { track } from "@/lib/analytics";
 import PeakDownloadButton from "./PeakDownloadButton";
+import { usePeakGate } from "./PeakProvider";
 
 export type FlipCard = { id: string; front: string; back: string };
 
@@ -11,6 +12,8 @@ type Props = {
   cards: readonly FlipCard[];
   backEyebrow: string;
   backLink: string;
+  /** Accessible name of the list. */
+  label?: string;
 };
 
 /**
@@ -21,14 +24,20 @@ type Props = {
  * crossfades instead. Fixed height so flipping never shifts layout. Mobile:
  * horizontal snap row; lg+: 3-up grid.
  */
-export default function PeakFlipCards({ cards, backEyebrow, backLink }: Props) {
+export default function PeakFlipCards({
+  cards,
+  backEyebrow,
+  backLink,
+  label = "Three questions to answer before peak",
+}: Props) {
+  const { report } = usePeakGate();
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const backRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const frontRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const flip = (id: string, to: boolean) => {
     setFlipped((f) => ({ ...f, [id]: to }));
-    if (to) track("peak_card_flip", { card_id: id });
+    if (to) track(`${report}_card_flip`, { card_id: id });
     // Keep keyboard focus on the visible face.
     window.setTimeout(() => {
       (to ? backRefs.current[id] : frontRefs.current[id])?.focus();
@@ -36,7 +45,7 @@ export default function PeakFlipCards({ cards, backEyebrow, backLink }: Props) {
   };
 
   return (
-    <ul className="peak-flip-track" aria-label="Three questions to answer before peak">
+    <ul className="peak-flip-track" aria-label={label}>
       {cards.map((card) => {
         const isBack = Boolean(flipped[card.id]);
         return (

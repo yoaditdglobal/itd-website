@@ -78,8 +78,8 @@ export default function HelpIntegrationsPage() {
                   className="group bg-white rounded-xl border border-border p-6 hover:shadow-md hover:border-accent/30 transition-all flex flex-col h-full"
                 >
                   <div className="flex items-center justify-between mb-4">
-                    <span className="inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg border border-border bg-white p-1.5">
-                      <IntegrationLogo name={g.name} logo={g.logo} size="sm" fit="contain" />
+                    <span className="block h-11 w-11 shrink-0 overflow-hidden rounded-lg ring-1 ring-black/5">
+                      <IntegrationLogo name={g.name} logo={g.logo} size="fill" fit="cover" />
                     </span>
                     <span className="text-eyebrow text-accent bg-accent/10 rounded-full px-2.5 py-1">
                       {g.steps.length}-step setup

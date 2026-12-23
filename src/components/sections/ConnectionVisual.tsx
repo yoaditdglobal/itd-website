@@ -10,7 +10,6 @@ import { withAlpha } from "@/lib/page-themes";
  */
 export default function ConnectionVisual({
   logo,
-  logoFill,
   brand,
   size = "lg",
 }: {
@@ -33,7 +32,7 @@ export default function ConnectionVisual({
           style={{ background: `radial-gradient(closest-side, ${withAlpha(brand, 0.45)}, transparent)` }}
         />
         <div
-          className={`relative overflow-hidden shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/15 ${tile} ${logoFill ? "" : "bg-white"}`}
+          className={`relative overflow-hidden shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7)] ${tile}`}
         >
           {logo && (
             <Image
@@ -42,7 +41,7 @@ export default function ConnectionVisual({
               fill
               priority={lg}
               sizes={lg ? "144px" : "56px"}
-              className={logoFill ? "object-cover" : `object-contain ${lg ? "p-5" : "p-2"}`}
+              className="object-cover"
             />
           )}
         </div>

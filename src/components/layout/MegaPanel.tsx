@@ -1,20 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import IntegrationLogo from "@/components/ui/IntegrationLogo";
 import NavPromoCard from "./NavPromoCard";
 import NavStoriesCard from "./NavStoriesCard";
-import type { NavGroup, NavItem, NavMenu } from "./nav-menus";
+import { NAV_MENUS, type NavGroup, type NavItem, type NavMenu } from "./nav-menus";
 
 type Props = {
   id: string;
   menu: NavMenu | null;
   open: boolean;
-  /** Increments on every open so the body remounts (rail resets to default). */
-  openCount: number;
   labelledBy?: string;
   onLinkClick: () => void;
   /** Shift+Tab from the panel's first control returns to the open trigger. */
@@ -25,8 +23,14 @@ type Props = {
 /**
  * The one shared mega-menu panel: a pill-width white surface under the nav
  * with a left rail of selectable groups, a middle item grid and a right promo
- * card. Content swaps per open trigger (keyed body = 150ms crossfade); the
- * panel's own enter/exit is the existing `.nav-dropdown` transition.
+ * card. The panel's own enter/exit is the `.nav-dropdown` transition.
+ *
+ * ALL menus stay mounted, stacked in one grid cell, and only the current one
+ * is visible. That keeps the panel one constant height across every trigger
+ * (the tallest menu) and makes a switch a plain crossfade. Mounting only the
+ * open menu made the panel show the previous menu's height for a frame, flash
+ * a scrollbar (which re-flowed the content 15px), and replay a staggered
+ * entrance from blank on every trigger.
  *
  * The `before:` hover bridge lives on this NON-clipping root; the clipping /
  * scrolling wrapper sits one level inside, otherwise the 8px gap between the
@@ -36,28 +40,45 @@ export default function MegaPanel({
   id,
   menu,
   open,
-  openCount,
   labelledBy,
   onLinkClick,
   onEscapeToTrigger,
   onBlurOutside,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const sizeRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  // The panel glides between content heights (menu or rail-group switch)
-  // instead of snapping. Measured from the inner body; the height transition
-  // is only armed once the panel has finished opening ("settled"), so a fresh
-  // open never animates from a stale height.
+  // The panel glides between content heights when a rail group changes the
+  // tallest menu. Measured from the stacked bodies; the height transition is
+  // only armed once the panel has finished opening ("settled").
   const [bodyHeight, setBodyHeight] = useState<number | null>(null);
   const [settled, setSettled] = useState(false);
+  // Scrolling is only switched on when the content really is taller than the
+  // viewport allows. A permanent `overflow-y: auto` flashed a scrollbar during
+  // every height change.
+  const [scrollable, setScrollable] = useState(false);
+
+  const measure = useCallback(() => {
+    const el = bodyRef.current;
+    const wrap = sizeRef.current;
+    if (!el || !wrap) return;
+    const h = el.offsetHeight;
+    setBodyHeight(h);
+    const max = parseFloat(getComputedStyle(wrap).maxHeight);
+    setScrollable(Number.isFinite(max) && h > max + 1);
+  }, []);
 
   useEffect(() => {
     const el = bodyRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setBodyHeight(el.offsetHeight));
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
 
   useEffect(() => {
     if (!open) return;
@@ -89,9 +110,9 @@ export default function MegaPanel({
       }}
       onKeyDown={(e) => {
         if (e.key !== "Tab" || !e.shiftKey) return;
-        const first = rootRef.current?.querySelector<HTMLElement>(
-          'button[tabindex="0"], a[href], button:not([tabindex="-1"])',
-        );
+        const first = rootRef.current
+          ?.querySelector("[data-current]")
+          ?.querySelector<HTMLElement>('button[tabindex="0"], a[href], button:not([tabindex="-1"])');
         if (first && e.target === first) {
           e.preventDefault();
           onEscapeToTrigger();
@@ -100,21 +121,44 @@ export default function MegaPanel({
       onBlur={(e) => onBlurOutside(e.relatedTarget as Element | null)}
     >
       <div
-        className="nav-panel-size rounded-[inherit] overflow-hidden max-h-[calc(100vh-var(--nav-h)-1.5rem)] overflow-y-auto"
+        ref={sizeRef}
+        className="nav-panel-size rounded-[inherit] max-h-[calc(100vh-var(--nav-h)-1.5rem)]"
         data-settled={(open && settled) || undefined}
+        data-scroll={scrollable || undefined}
         style={bodyHeight ? { height: bodyHeight } : undefined}
       >
-        <div ref={bodyRef}>
-          {menu && <MegaPanelBody key={`${menu.id}-${openCount}`} menu={menu} />}
+        <div ref={bodyRef} className="grid">
+          {NAV_MENUS.map((m) => {
+            const current = m.id === menu?.id;
+            return (
+              <div
+                key={m.id}
+                className="nav-panel-body col-start-1 row-start-1 flex min-w-0"
+                data-current={current || undefined}
+                inert={!current}
+                aria-hidden={!current}
+              >
+                <MegaPanelBody menu={m} current={current && open} />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
   );
 }
 
-function MegaPanelBody({ menu }: { menu: NavMenu }) {
+function MegaPanelBody({ menu, current }: { menu: NavMenu; current: boolean }) {
   const rail = menu.rail;
   const [activeGroupId, setActiveGroupId] = useState(rail?.defaultGroupId ?? "");
+  // Back to the default rail group once this menu is out of view (after the
+  // fade-out, so the change is never seen), ready for the next open.
+  const defaultGroupId = rail?.defaultGroupId;
+  useEffect(() => {
+    if (current || !defaultGroupId) return;
+    const t = window.setTimeout(() => setActiveGroupId(defaultGroupId), 220);
+    return () => window.clearTimeout(t);
+  }, [current, defaultGroupId]);
   const activeGroup = rail?.groups.find((g) => g.id === activeGroupId) ?? rail?.groups[0];
 
   const items: NavItem[] = rail ? (activeGroup?.items ?? []) : (menu.items ?? []);
@@ -126,7 +170,7 @@ function MegaPanelBody({ menu }: { menu: NavMenu }) {
   const tabId = (g: NavGroup) => `nav-tab-${menu.id}-${g.id}`;
 
   return (
-    <div className="nav-panel-swap flex items-stretch">
+    <div className="flex min-w-0 flex-1 items-stretch">
       {rail && activeGroup && (
         <NavRail
           eyebrow={rail.eyebrow}
@@ -225,8 +269,8 @@ function MegaPanelBody({ menu }: { menu: NavMenu }) {
                   {item.logos ? (
                     <span className="mt-2.5 flex flex-wrap items-center gap-2">
                       {item.logos.map((l) => (
-                        <span key={l.name} title={l.name} className="nav-logo-tile rounded-md bg-white p-1 ring-1 ring-border">
-                          <IntegrationLogo name={l.name} logo={l.logo} size="sm" />
+                        <span key={l.name} title={l.name} className="nav-logo-tile block h-12 w-12 overflow-hidden rounded-md ring-1 ring-black/5">
+                          <IntegrationLogo name={l.name} logo={l.logo} size="fill" fit="cover" />
                         </span>
                       ))}
                     </span>
@@ -249,8 +293,8 @@ function MegaPanelBody({ menu }: { menu: NavMenu }) {
           <div className="nav-item-in mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5" style={{ "--i": Math.min(items.length, 8) } as CSSProperties}>
             <div className="flex flex-wrap items-center gap-2">
               {menu.proofLogos.map((l) => (
-                <div key={l.name} title={l.name} className="nav-logo-tile rounded-md bg-white p-1 ring-1 ring-border">
-                  <IntegrationLogo name={l.name} logo={l.logo} size="sm" />
+                <div key={l.name} title={l.name} className="nav-logo-tile block h-12 w-12 overflow-hidden rounded-md ring-1 ring-black/5">
+                  <IntegrationLogo name={l.name} logo={l.logo} size="fill" fit="cover" />
                 </div>
               ))}
             </div>
@@ -278,7 +322,7 @@ function MegaPanelBody({ menu }: { menu: NavMenu }) {
 
       <div className="w-[320px] xl:w-[360px] shrink-0">
         {menu.stories ? (
-          <NavStoriesCard stories={menu.stories} />
+          <NavStoriesCard stories={menu.stories} active={current} />
         ) : (
           menu.promo && <NavPromoCard promo={menu.promo} />
         )}

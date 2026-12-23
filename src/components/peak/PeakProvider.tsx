@@ -12,8 +12,15 @@ import {
   type ReactNode,
 } from "react";
 import { track } from "@/lib/analytics";
-import { getUnlocked, subscribeUnlocked, captureUtms } from "./peak-storage";
-import type { CurveTabKey, PeakDialogCopy, PeakTrigger, PeakUtms } from "./peak-types";
+import { getUnlocked, subscribeUnlocked, captureUtms, unlockId } from "./peak-storage";
+import type {
+  CurveTabKey,
+  PeakDialogCopy,
+  PeakTrigger,
+  PeakUtms,
+  ReportDelivery,
+  ReportId,
+} from "./peak-types";
 import PeakReportDialog from "./PeakReportDialog";
 import PeakStickyCta from "./PeakStickyCta";
 
@@ -27,6 +34,7 @@ import PeakStickyCta from "./PeakStickyCta";
  */
 
 export type PeakGate = {
+  report: ReportId;
   open: (trigger: PeakTrigger, extra?: { cardId?: string; opener?: HTMLElement | null }) => void;
   /** false on the server and during hydration; true once storage says so. */
   unlocked: boolean;
@@ -48,9 +56,14 @@ export function usePeakGate(): PeakGate {
 }
 
 type Props = {
+  /** Which report this page gates (default "peak"). /bfcm reuses the same gate. */
+  report?: ReportId;
+  /** "email": the PDF is only emailed and the page never unlocks (default "download"). */
+  delivery?: ReportDelivery;
   edition: string;
-  /** Site-relative PDF path from config, e.g. /reports/peak/itd-peak-report-2026.pdf */
-  reportPath: string;
+  /** Site-relative PDF path from config, e.g. /reports/peak/itd-peak-report-2026.pdf.
+   *  Leave out for email delivery so the path stays out of the page. */
+  reportPath?: string;
   copy: PeakDialogCopy;
   images: { cover: string; spread: string };
   stickyLabel: string;
@@ -60,8 +73,10 @@ type Props = {
 const noopSubscribe = () => () => {};
 
 export default function PeakProvider({
+  report = "peak",
+  delivery = "download",
   edition,
-  reportPath,
+  reportPath = "",
   copy,
   images,
   stickyLabel,
@@ -77,15 +92,15 @@ export default function PeakProvider({
   // force a Suspense boundary and bail this static page out to CSR).
   const openerRef = useRef<HTMLElement | null>(null);
   const utmsRef = useRef<PeakUtms>({});
-  const pagePathRef = useRef("/peak");
+  const pagePathRef = useRef(`/${report}`);
   useEffect(() => {
     utmsRef.current = captureUtms();
-    pagePathRef.current = window.location.pathname || "/peak";
-  }, []);
+    pagePathRef.current = window.location.pathname || `/${report}`;
+  }, [report]);
 
   const unlocked = useSyncExternalStore(
     typeof window === "undefined" ? noopSubscribe : subscribeUnlocked,
-    () => getUnlocked(edition),
+    () => delivery === "download" && getUnlocked(unlockId(report, edition)),
     () => false,
   );
 
@@ -93,12 +108,12 @@ export default function PeakProvider({
 
   const trackDownload = useCallback(
     ({ unlockedFromStorage }: { unlockedFromStorage: boolean }) => {
-      track("peak_report_download", {
+      track(`${report}_report_download`, {
         report_edition: edition,
         unlocked_from_storage: unlockedFromStorage,
       });
     },
-    [edition],
+    [report, edition],
   );
 
   const open = useCallback(
@@ -113,13 +128,14 @@ export default function PeakProvider({
       setTrigger(t);
       setCardId(extra?.cardId);
       setDialogOpen(true);
-      track("peak_form_open", { trigger: t, ...(extra?.cardId ? { card_id: extra.cardId } : {}) });
+      track(`${report}_form_open`, { trigger: t, ...(extra?.cardId ? { card_id: extra.cardId } : {}) });
     },
-    [unlocked, reportUrl, trackDownload],
+    [report, unlocked, reportUrl, trackDownload],
   );
 
   const value = useMemo<PeakGate>(
     () => ({
+      report,
       open,
       unlocked,
       reportUrl,
@@ -129,7 +145,7 @@ export default function PeakProvider({
       edition,
       trackDownload,
     }),
-    [open, unlocked, reportUrl, curveTab, dialogOpen, edition, trackDownload],
+    [report, open, unlocked, reportUrl, curveTab, dialogOpen, edition, trackDownload],
   );
 
   return (
@@ -138,6 +154,8 @@ export default function PeakProvider({
       <PeakReportDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
+        report={report}
+        delivery={delivery}
         edition={edition}
         trigger={trigger}
         cardId={cardId}

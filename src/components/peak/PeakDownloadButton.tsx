@@ -12,6 +12,9 @@ type Props = {
   variant?: Variant;
   className?: string;
   children: ReactNode;
+  /** Replaces a "locked" label once this visitor has the report. */
+  unlockedLabel?: string;
+  "aria-label"?: string;
   /** Extra attributes (e.g. data-peak-faq-cta for the sticky bar's observer). */
   [data: `data-${string}`]: string | boolean | undefined;
 };
@@ -35,6 +38,7 @@ export default function PeakDownloadButton({
   variant = "yellow",
   className = "",
   children,
+  unlockedLabel,
   ...rest
 }: Props) {
   const { open, unlocked, reportUrl, trackDownload } = usePeakGate();
@@ -49,8 +53,9 @@ export default function PeakDownloadButton({
         className={classes}
         onClick={() => trackDownload({ unlockedFromStorage: true })}
         {...rest}
+        {...(unlockedLabel ? { "aria-label": undefined } : {})}
       >
-        {children}
+        {unlockedLabel ? <span className="bfcm-lock">{unlockedLabel}</span> : children}
       </a>
     );
   }
