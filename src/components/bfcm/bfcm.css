@@ -445,13 +445,14 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
-  padding: 14%;
+  /* The logo is the tile: no white frame around it. */
   overflow: hidden;
   border-radius: 1.25rem;
   background: #fff;
   color: var(--peak-navy);
 }
-.bfcm-talk__logos img { width: 100%; height: 100%; object-fit: contain; border-radius: 0.5rem; }
+.bfcm-talk__logos img { width: 100%; height: 100%; object-fit: cover; }
+.bfcm-talk__logos li > span { padding: 14%; text-align: center; }
 @media (max-width: 639px) { .bfcm-talk .bfcm-btn { width: 100%; } }
 @media (min-width: 1024px) {
   .bfcm-talk { padding-block: 8rem; }

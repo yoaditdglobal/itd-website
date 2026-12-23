@@ -269,8 +269,8 @@ function MegaPanelBody({ menu, current }: { menu: NavMenu; current: boolean }) {
                   {item.logos ? (
                     <span className="mt-2.5 flex flex-wrap items-center gap-2">
                       {item.logos.map((l) => (
-                        <span key={l.name} title={l.name} className="nav-logo-tile rounded-md bg-white p-1 ring-1 ring-border">
-                          <IntegrationLogo name={l.name} logo={l.logo} size="sm" />
+                        <span key={l.name} title={l.name} className="nav-logo-tile block h-12 w-12 overflow-hidden rounded-md ring-1 ring-black/5">
+                          <IntegrationLogo name={l.name} logo={l.logo} size="fill" fit="cover" />
                         </span>
                       ))}
                     </span>
@@ -293,8 +293,8 @@ function MegaPanelBody({ menu, current }: { menu: NavMenu; current: boolean }) {
           <div className="nav-item-in mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5" style={{ "--i": Math.min(items.length, 8) } as CSSProperties}>
             <div className="flex flex-wrap items-center gap-2">
               {menu.proofLogos.map((l) => (
-                <div key={l.name} title={l.name} className="nav-logo-tile rounded-md bg-white p-1 ring-1 ring-border">
-                  <IntegrationLogo name={l.name} logo={l.logo} size="sm" />
+                <div key={l.name} title={l.name} className="nav-logo-tile block h-12 w-12 overflow-hidden rounded-md ring-1 ring-black/5">
+                  <IntegrationLogo name={l.name} logo={l.logo} size="fill" fit="cover" />
                 </div>
               ))}
             </div>

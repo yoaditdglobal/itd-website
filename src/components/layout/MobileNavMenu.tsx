@@ -74,8 +74,8 @@ function SectionBody({ menu, onNavigate }: { menu: NavMenu; onNavigate: () => vo
               {item.logos && (
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   {item.logos.map((l) => (
-                    <span key={l.name} title={l.name} className="rounded bg-white p-0.5">
-                      <IntegrationLogo name={l.name} logo={l.logo} size="xs" />
+                    <span key={l.name} title={l.name} className="block h-6 w-6 overflow-hidden rounded">
+                      <IntegrationLogo name={l.name} logo={l.logo} size="fill" fit="cover" />
                     </span>
                   ))}
                 </span>

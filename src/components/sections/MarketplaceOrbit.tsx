@@ -49,7 +49,7 @@ export default function MarketplaceOrbit() {
                     alt={logo.name}
                     width={44}
                     height={44}
-                    className={logo.bg ? "object-contain w-8 h-8" : "object-cover w-full h-full"}
+                    className="object-cover w-full h-full"
                   />
                 </span>
               </div>
