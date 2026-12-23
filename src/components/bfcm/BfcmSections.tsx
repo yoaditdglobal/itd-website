@@ -268,7 +268,7 @@ export function BfcmTalk({ talk, couriers }: TalkProps) {
         <ul className="bfcm-talk__logos" aria-label="Couriers on Connexx">
           {couriers.map((c) => (
             <li key={c.id}>
-              {c.logo ? <Image src={c.logo} alt={c.name} width={96} height={96} /> : <span>{c.name}</span>}
+              {c.logo ? <Image src={c.logo} alt={c.name} width={256} height={256} sizes="(min-width: 1024px) 128px, 22vw" /> : <span>{c.name}</span>}
             </li>
           ))}
         </ul>
