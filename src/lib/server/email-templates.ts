@@ -241,10 +241,6 @@ export interface PeakReportAckFields {
   title: string;
   /** One sentence on what the report covers. */
   summary: string;
-  /** Absolute URL of the PDF. */
-  reportUrl: string;
-  /** The PDF is attached and the email carries no link or button to it. */
-  attachedOnly?: boolean;
   /** Rate checker link (with campaign UTMs). When set, the closing line is
    *  replaced by two buttons: Get Quote and Contact Sales (Bookings). */
   quoteUrl?: string;
@@ -254,20 +250,7 @@ export interface PeakReportAckFields {
 export function peakReportAckHtml(d: PeakReportAckFields): string {
   const hi = d.firstName?.trim() ? `Hi ${esc(d.firstName.trim())},` : "Hi,";
   const title = esc(d.title);
-  const url = esc(d.reportUrl);
-  const intro = d.attachedOnly
-    ? `Your ${title} report is attached.`
-    : `Here&rsquo;s your <a href="${url}" style="color:#1d3fb8;font-weight:600;text-decoration:underline">${title} report</a>.`;
-  const button = d.attachedOnly
-    ? ""
-    : `              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0">
-                <tr>
-                  <td style="border-radius:9999px;background-color:#1d3fb8">
-                    <a href="${url}" style="display:inline-block;padding:12px 24px;font-family:${FONT};font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:9999px">Open the report</a>
-                  </td>
-                </tr>
-              </table>
-`;
+  const intro = `Your ${title} report is attached.`;
   // Two buttons side by side; the cells stack on narrow screens.
   const next = d.quoteUrl
     ? `              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0">
@@ -289,15 +272,13 @@ export function peakReportAckHtml(d: PeakReportAckFields): string {
               <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
                 ${intro} ${esc(d.summary)}
               </p>
-${button}${next}
+${next}
               <p style="margin:24px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:#3d4353">
                 <strong>ITD Global</strong>
               </p>`;
 
   return emailShell({
-    preheader: d.attachedOnly
-      ? `Your ${d.title} report is attached.`
-      : `Your ${d.title} report is ready to download.`,
+    preheader: `Your ${d.title} report is attached.`,
     body,
   });
 }
@@ -308,7 +289,7 @@ export function peakReportAckText(d: PeakReportAckFields): string {
   return [
     hi,
     "",
-    d.attachedOnly ? `Your ${d.title} report is attached.` : `Here's your ${d.title} report: ${d.reportUrl}`,
+    `Your ${d.title} report is attached.`,
     d.summary,
     "",
     ...(d.quoteUrl

@@ -37,6 +37,8 @@ export type FormState = {
   touched: Partial<Record<Field, boolean>>;
   status: "idle" | "submitting" | "success" | "error";
   reportUrl: string | null;
+  /** False when the report email could not be sent; the team sends it by hand. */
+  emailed: boolean;
   submitAttempt: number;
 };
 
@@ -56,6 +58,7 @@ export function emptyValues(): FormState {
     touched: {},
     status: "idle",
     reportUrl: null,
+    emailed: true,
     submitAttempt: 0,
   };
 }
@@ -252,7 +255,7 @@ export default function PeakReportForm({
         setUnlocked(unlockId(report, edition));
         onSuccess(reportUrl);
       }
-      setState((s) => ({ ...s, status: "success", reportUrl }));
+      setState((s) => ({ ...s, status: "success", reportUrl, emailed: json.emailed !== false }));
     } catch {
       setServerError(true);
       setState((s) => ({ ...s, status: "error" }));

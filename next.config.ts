@@ -46,6 +46,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The gated report PDFs live outside public/ so they have no URL; bundle
+  // them into the one route that emails them.
+  outputFileTracingIncludes: {
+    "/api/peak-report": ["./server-assets/reports/**/*.pdf"],
+  },
   images: {
     // Next.js 16 rejects any <Image quality> value not in this list with a
     // production 400 (dev only warns). SolutionHero uses quality={90}, so 90
@@ -63,6 +68,10 @@ const nextConfig: NextConfig = {
       // Long-form alias for the Peak report landing page.
       { source: "/resources/peak-report", destination: "/peak", permanent: true },
       { source: "/resources/bfcm-report", destination: "/bfcm", permanent: true },
+      // The report PDFs used to be public files. They are emailed only now, so
+      // an old direct link lands on the report page and its form.
+      { source: "/reports/peak/:file(.*\\.pdf)", destination: "/peak", permanent: false },
+      { source: "/reports/bfcm/:file(.*\\.pdf)", destination: "/bfcm", permanent: false },
       // The Carrier updates sub-listing was folded into the category page
       // (topics cards link straight to articles).
       {

@@ -16,7 +16,8 @@
 
 export const BFCM = {
   edition: "2026",
-  reportPath: "/reports/bfcm/itd-bfcm-report-2026.pdf",
+  /** PDF under server-assets/reports/ (not public: it is only ever emailed). */
+  reportFile: "bfcm/itd-bfcm-report-2026.pdf",
   coverImage: "/reports/bfcm/bfcm-report-2026-cover-v2.png", // 1754×1240
   /** Page 2 of the report, blurred in the file itself. */
   previewImage: "/reports/bfcm/bfcm-report-2026-preview-blurred.jpg",
@@ -175,7 +176,7 @@ export const BFCM = {
     /** `{email}` is replaced with the address entered. */
     successLine: "We've sent the report to {email}. It should arrive in a minute or two.",
     /** Shown with the download button only if the email could not be sent. */
-    successFallbackLine: "We couldn't email it just now, so you can download it here.",
+    successFallbackLine: "We couldn't email it just now. Our team will send it to you shortly.",
     successButton: "Download Now",
     successSecondary: "Talk to our team",
   },

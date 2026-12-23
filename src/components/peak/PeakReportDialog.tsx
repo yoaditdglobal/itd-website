@@ -71,9 +71,9 @@ export default function PeakReportDialog({
   const [form, setForm] = useState<FormState>(() => emptyValues());
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // Email delivery that had to fall back to a download gets its own line.
+  // Email delivery that failed gets its own line: the team sends it by hand.
   const successLine =
-    delivery === "email" && form.reportUrl && copy.successFallbackLine
+    delivery === "email" && !form.emailed && copy.successFallbackLine
       ? copy.successFallbackLine
       : copy.successLine.replace("{email}", form.values.email.trim());
   const startedRef = useRef(false);
@@ -140,7 +140,11 @@ export default function PeakReportDialog({
               tabIndex={-1}
               className="peak-dialog__title text-display-md"
             >
-              {form.status === "success" ? copy.successTitle : copy.title}
+              {form.status === "success"
+                ? delivery === "email" && !form.emailed
+                  ? "We'll send it to you"
+                  : copy.successTitle
+                : copy.title}
             </DialogTitle>
             <DialogDescription className="peak-dialog__sub text-body-md">
               {form.status === "success" ? successLine : copy.sub}
