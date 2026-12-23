@@ -79,7 +79,7 @@ export default function TechIntegrationsPage() {
                       </span>
                       <span className="hidden gap-1.5 sm:flex" aria-hidden>
                         {g.items.filter((i) => i.logo).slice(0, 4).map((i) => (
-                          <span key={i.id} className="h-8 w-8 overflow-hidden rounded-lg bg-white ring-1 ring-white/20">
+                          <span key={i.id} className="h-8 w-8 overflow-hidden rounded-lg">
                             <IntegrationLogo name={i.name} logo={i.logo} size="fill" />
                           </span>
                         ))}

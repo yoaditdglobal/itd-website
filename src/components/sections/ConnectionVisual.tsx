@@ -32,7 +32,7 @@ export default function ConnectionVisual({
           style={{ background: `radial-gradient(closest-side, ${withAlpha(brand, 0.45)}, transparent)` }}
         />
         <div
-          className={`relative overflow-hidden shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/15 ${tile}`}
+          className={`relative overflow-hidden shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7)] ${tile}`}
         >
           {logo && (
             <Image

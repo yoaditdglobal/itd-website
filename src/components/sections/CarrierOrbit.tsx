@@ -59,7 +59,7 @@ export default function CarrierOrbit({ name, logo, logoBg, brand }: { name: stri
             style={{ animation: "connexx-counter-cw 8s linear infinite" }}
           >
             <div
-              className="flex items-center justify-center w-14 h-14 rounded-2xl shadow-lg overflow-hidden ring-1 ring-white/20"
+              className="flex items-center justify-center w-14 h-14 rounded-2xl shadow-lg overflow-hidden"
               style={logo ? undefined : { backgroundColor: logoBg ?? "#ffffff" }}
             >
               {logo ? (
