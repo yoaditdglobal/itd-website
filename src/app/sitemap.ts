@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, ROUTES } from "@/lib/site-config";
 import { getIntegrationsByType, getIntegrationSlug } from "@/lib/data";
+import { lastModifiedFor } from "@/lib/seo/lastmod";
 
 type ChangeFreq = MetadataRoute.Sitemap[number]["changeFrequency"];
 
@@ -22,11 +23,20 @@ const EXTRA_STATIC = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   const byPath = new Map<string, MetadataRoute.Sitemap[number]>();
 
+  // lastmod comes from the last git commit to each page's source files (see
+  // lib/seo/lastmod.ts). It used to be `new Date()` for every URL, which made
+  // all 109 entries share the build time and taught crawlers to ignore it.
+  // When the real date is unknown, lastmod is omitted rather than invented.
   const add = (path: string, priority = 0.7, changeFrequency: ChangeFreq = "monthly") => {
-    byPath.set(path, { url: `${SITE_URL}${path}`, lastModified, changeFrequency, priority });
+    const lastModified = lastModifiedFor(path);
+    byPath.set(path, {
+      url: `${SITE_URL}${path}`,
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency,
+      priority,
+    });
   };
 
   // Generated: every carrier + tech integration detail page (static folders AND

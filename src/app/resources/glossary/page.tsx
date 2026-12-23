@@ -15,6 +15,7 @@ export const metadata = buildMetadata({
   description:
     "Plain-English definitions of UK and international shipping terms used by retailers, 3PLs, exporters, and importers. WISMO, EORI, IOSS, HS codes, and more.",
   path: "/resources/glossary",
+  markdownPath: "/resources/glossary.md",
 });
 
 const PATH = "/resources/glossary";

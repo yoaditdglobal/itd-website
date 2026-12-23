@@ -2,6 +2,8 @@ import {
   SITE_URL,
   SITE_NAME,
   SITE_DESCRIPTION,
+  ENTITY_LINE,
+  ORG_LOGO_PATH,
   ORG_LEGAL_NAME,
   ORG_FOUNDING_DATE,
   ORG_FOUNDING_LOCATION,
@@ -51,8 +53,9 @@ export function organizationSchema() {
     name: SITE_NAME,
     legalName: ORG_LEGAL_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/logos/itd-global.png`,
-    description: SITE_DESCRIPTION,
+    // Previously /logos/itd-global.png, which does not exist (404).
+    logo: `${SITE_URL}${ORG_LOGO_PATH}`,
+    description: ENTITY_LINE,
     foundingDate: ORG_FOUNDING_DATE,
     foundingLocation: { "@type": "Place", name: ORG_FOUNDING_LOCATION },
     areaServed: ORG_AREA_SERVED.map((name) => ({ "@type": "Place", name })),
@@ -195,6 +198,8 @@ export function articleSchema(input: {
   datePublished: string; // ISO 8601
   dateModified?: string;
   author?: string;
+  /** Path of the article's hero image in public/ (recommended by Google). */
+  image?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -207,29 +212,14 @@ export function articleSchema(input: {
     author: { "@type": "Organization", name: input.author ?? SITE_NAME },
     publisher: { "@id": `${SITE_URL}#organization` },
     url: `${SITE_URL}${input.path}`,
+    ...(input.image ? { image: `${SITE_URL}${input.image}` } : {}),
   };
 }
 
-/** Review schema for a named customer quote on a case study. */
-export function reviewSchema(input: {
-  reviewBody: string;
-  author: string;
-  path: string;
-  itemReviewed?: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Review",
-    "@id": `${SITE_URL}${input.path}#review`,
-    reviewBody: input.reviewBody,
-    author: { "@type": "Person", name: input.author },
-    itemReviewed: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}#organization`,
-      name: input.itemReviewed ?? SITE_NAME,
-    },
-  };
-}
+// reviewSchema() was removed: it marked customer quotes as a Review of ITD
+// Global on ITD Global's own site. Google treats that as self-serving review
+// markup (not eligible, and it flagged a JSON-LD error on red-label, where the
+// "Person" author was a company). The quotes still render on the page.
 
 /**
  * DefinedTermSet + DefinedTerm schemas for the glossary page.
