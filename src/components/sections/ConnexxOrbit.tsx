@@ -11,7 +11,7 @@ export interface Brand {
 const WMS: Brand[] = [
   { name: "Mintsoft", logo: "/logos/erp-wms/mintsoft-tile-fill.png" },
   { name: "Linnworks", logo: "/logos/erp-wms/linnworks-tile.png" },
-  { name: "Veeqo", logo: "/logos/erp-wms/veeqo-tile-fill.png" },
+  { name: "Veeqo", logo: "/logos/ecommerce/veeqo-icon-fill.png" },
   { name: "ShipStation", logo: "/logos/erp-wms/shipstation_logo-fill.png" },
   { name: "Shopify", logo: "/logos/ecommerce/shopify-tile-fill.png" },
 ];
