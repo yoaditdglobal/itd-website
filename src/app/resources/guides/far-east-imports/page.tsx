@@ -13,15 +13,15 @@ import { ArrowLeft, ArrowRight, Clock, Calendar } from "lucide-react";
 import { linkifyGlossaryTerms } from "@/lib/glossary-inline";
 
 export const metadata = buildMetadata({
-  title: "Importing from China and the Far East to the UK",
+  title: "Importing from China to the UK: freight, duty and customs",
   description:
-    "The operator's guide to importing from China to the UK in 2026. CDS, UK Global Tariff, PVA, Incoterms, sea vs air freight, and the holds that catch new importers.",
+    "How to import from China to the UK: sea, air and express freight times and costs, UK Global Tariff duty, EORI, CDS, PVA and Incoterms, and the holds to avoid.",
   path: "/resources/guides/far-east-imports",
 });
 
 const PATH = "/resources/guides/far-east-imports";
-const UPDATED = "20 May 2026";
-const UPDATED_ISO = "2026-05-20";
+const UPDATED = "29 December 2026";
+const UPDATED_ISO = "2026-12-29";
 
 const sections = [
   { id: "why-import-direct", label: "1. Why import direct from the Far East" },
@@ -38,6 +38,11 @@ const sections = [
 ];
 
 const faqs = [
+  {
+    question: "How long does freight shipping from China to the UK take?",
+    answer:
+      "Express courier takes 3 to 6 days, air freight 7 to 12 days, sea freight in a full container (FCL) 30 to 45 days and shared container (LCL) sea freight 35 to 50 days. Add time for customs clearance if the declaration is not pre-cleared: 24 to 72 hours of port time is typical without pre-clearance.",
+  },
   {
     question: "What is the difference between DDP and DDU when importing from China?",
     answer:
@@ -71,7 +76,7 @@ const faqs = [
   {
     question: "How long does customs clearance take for a Far East import?",
     answer:
-      "With pre-clearance done correctly, clearance happens on arrival and goods can be released within hours of berthing. Without pre-clearance, expect 24 to 72 hours of port time. Holds add 2 to 7 days on average. The Northgate Imports case study reduced average clearance time from 3 days to 1 day by automating pre-clearance.",
+      "With pre-clearance done correctly, clearance happens on arrival and goods can be released within hours of berthing. Without pre-clearance, expect 24 to 72 hours of port time. Holds add 2 to 7 days on average. In the Sainsbury's and Argos case study, ITD's team in China standardised factory documentation so customs problems were fixed at origin instead of at the UK border.",
   },
   {
     question: "Do I need an EORI number to import from China?",
@@ -80,7 +85,7 @@ const faqs = [
   },
 ];
 
-/** HowTo steps mirror the numbered guide sections below — each step anchors
+/** HowTo steps mirror the numbered guide sections below, each step anchors
  *  to its section and states only what that section's prose says. */
 const HOW_TO = {
   path: PATH,
@@ -91,7 +96,7 @@ const HOW_TO = {
     {
       anchor: "the-four-ways",
       name: "Choose your freight mode",
-      text: "Pick express courier (3–6 days) for samples and urgent consignments under 100kg, air freight (7–12 days) for 100kg–1,000kg, sea LCL (35–50 days) for 1–15m³, or sea FCL (30–45 days) for full-container volumes — based on lead time, cost per kg, and how much working capital you can tie up in transit.",
+      text: "Pick express courier (3 to 6 days) for samples and urgent consignments under 100kg, air freight (7 to 12 days) for 100kg to 1,000kg, sea LCL (35 to 50 days) for 1 to 15m³, or sea FCL (30 to 45 days) for full-container volumes, based on lead time, cost per kg, and how much working capital you can tie up in transit.",
     },
     {
       anchor: "eori",
@@ -106,7 +111,7 @@ const HOW_TO = {
     {
       anchor: "cds",
       name: "File the customs declaration through CDS",
-      text: "Have your broker or forwarder file the import declaration in the Customs Declaration Service (typically £25–£75 per declaration), and lock HS codes and customs values in your PO system before the goods land so pre-clearance releases the shipment on arrival.",
+      text: "Have your broker or forwarder file the import declaration in the Customs Declaration Service (typically £25 to £75 per declaration), and lock HS codes and customs values in your PO system before the goods land so pre-clearance releases the shipment on arrival.",
     },
     {
       anchor: "incoterms",
@@ -135,7 +140,7 @@ export default function FarEastImportsGuidePage() {
   const jsonLd = [
     howToSchema(HOW_TO),
     articleSchema({
-      headline: "Importing from China and the Far East into the UK",
+      headline: "Importing from China and the Far East to the UK",
       description:
         "The operator's guide to importing from China to the UK in 2026. CDS, UK Global Tariff, PVA, Incoterms, sea vs air freight, and the holds that catch new importers.",
       path: PATH,
@@ -167,10 +172,10 @@ export default function FarEastImportsGuidePage() {
               <ArrowLeft className="w-4 h-4" /> Back to guides
             </Link>
             <h1 className="text-display-xl text-text-primary">
-              Importing from China and the Far East into the UK
+              Importing from China and the Far East to the UK
             </h1>
             <p className="mt-5 text-body-lg text-text-secondary">
-              A working guide for UK importers bringing goods in from China, Vietnam, India, Bangladesh, and Turkey. CDS declarations, UK Global Tariff duty, Incoterms, sea versus air freight, Postponed VAT Accounting, and the holds that catch new importers. Built for the import manager, not the textbook reader.
+              Freight shipping from China to the UK takes 3 to 6 days by express courier, 7 to 12 days by air freight and 30 to 50 days by sea, and every commercial shipment needs a GB EORI number and a customs declaration in CDS. This is a working guide for UK importers bringing goods in from China, Vietnam, India, Bangladesh, and Turkey. CDS declarations, UK Global Tariff duty, Incoterms, sea versus air freight, Postponed VAT Accounting, and the holds that catch new importers. Built for the import manager, not the textbook reader.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-text-tertiary">
               <span className="inline-flex items-center gap-1.5">
@@ -237,7 +242,7 @@ export default function FarEastImportsGuidePage() {
                 The case for direct import is usually one of three things. You have the volume to fill at least a 20-foot container. You have product specifications that a generic distributor cannot meet. Or your margin is being eaten by the distributor markup and your pricing has nowhere left to go.
               </p>
               <p>
-                Direct import is not free. It costs you in working capital (you pay the supplier 30 days before the goods arrive), in lead time (typically 6 to 10 weeks from order to UK warehouse), and in compliance work (every shipment is your customs declaration, not someone else&apos;s). The Northgate Imports case study on this site illustrates the trade-off cleanly: clearance time fell from 3 days to 1 day and duty cost accuracy improved from 82% to 97% once they brought the import compliance process in-house with the right tools.
+                Direct import is not free. It costs you in working capital (you pay the supplier 30 days before the goods arrive), in lead time (typically 6 to 10 weeks from order to UK warehouse), and in compliance work (every shipment is your customs declaration, not someone else&apos;s). For lower-volume flows such as samples there is a middle route: the Home Bargains case study on this site replaced 60 buyers' individual express sample shipments with one weekly consolidated air freight from China and cut sample shipping costs by 30 to 35%.
               </p>
               <p>
                 If you import enough volume that the distributor margin is greater than your compliance and freight cost, direct import is the answer. The rest of this guide is the operating manual.
@@ -559,7 +564,7 @@ export default function FarEastImportsGuidePage() {
                 Third, multi-mode coverage for the parcel leg. Once goods clear customs in the UK, the onward distribution (to your warehouse, to your 3PL, to direct fulfilment) is a multi-carrier decision in its own right. Royal Mail, DPD, DHL Parcel UK, and Parcelforce all do final-mile delivery from the port to the warehouse for smaller shipments.
               </p>
               <p>
-                This is the part of the import workflow that most importers run manually in spreadsheets. The Northgate Imports case study covers the operational outcome (clearance delays down 60%, duty cost accuracy from 82% to 97%, clearance time from 3 days to 1 day). The platform sits between your ERP, your forwarder, and CDS.
+                This is the part of the import workflow that most importers run manually in spreadsheets. The Sainsbury's and Argos case study covers the operational side: standardised factory documentation at origin, which ended the customs delays caused by mislabelled and misrouted parcels. The platform sits between your ERP, your forwarder, and CDS.
               </p>
               <p>
                 For more on how this works in practice, see <Link href="/solutions/import" className="text-accent hover:underline">our import solution page</Link>.
@@ -626,7 +631,7 @@ export default function FarEastImportsGuidePage() {
                   className="group flex items-center justify-between gap-4 p-4 bg-bg-secondary rounded-xl border border-border hover:border-accent/20 transition-colors"
                 >
                   <span className="text-sm font-medium text-text-primary group-hover:text-accent">
-                    Northgate Imports case study
+                    Home Bargains case study: weekly China sample consolidation
                   </span>
                   <ArrowRight className="w-4 h-4 text-text-tertiary group-hover:text-accent group-hover:translate-x-1 transition-transform" />
                 </Link>
@@ -655,7 +660,7 @@ export default function FarEastImportsGuidePage() {
               Importing from the Far East at volume?
             </h2>
             <p className="text-white/80 mb-8 text-body-lg">
-              Connexx calculates landed cost per SKU, files CDS declarations alongside your broker, and tracks every shipment from supplier to UK warehouse. Northgate Imports cut clearance delays 60% with the same setup.
+              Connexx calculates landed cost per SKU, files CDS declarations alongside your broker, and tracks every shipment from supplier to UK warehouse. Sainsbury's and Argos use ITD's team in China to get customs documentation right at origin.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -665,10 +670,10 @@ export default function FarEastImportsGuidePage() {
                 See how Connexx handles UK imports
               </Link>
               <Link
-                href="/resources/case-studies/home-bargains"
+                href="/resources/case-studies/sainsburys-argos"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-transparent px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
               >
-                Read the Northgate Imports case study
+                Read the Sainsbury&apos;s and Argos case study
               </Link>
             </div>
           </ScrollReveal>
