@@ -17,9 +17,9 @@ import {
 } from "lucide-react";
 
 export const metadata = buildMetadata({
-  title: "International shipping",
+  title: "International shipping and parcel delivery",
   description:
-    "Ship to EU and worldwide destinations with HS codes, EORI, IOSS, and customs paperwork generated automatically. DHL Express, FedEx, UPS, Evri EU, Deutsche Post, and Starlinks on one platform.",
+    "International parcel delivery from the UK to 220+ countries on DHL Express, FedEx, UPS and more, with HS codes, EORI and IOSS paperwork generated for you.",
   path: "/shipping/international",
 });
 
@@ -27,8 +27,8 @@ export default function ShippingInternationalPage() {
   return (
     <VerticalPage
       label="International Shipping"
-      title="Ship worldwide with a team that knows what works where"
-      subtitle="Wherever you're shipping, there are choices to make: express or economy, duties up front or at the door. We lay out the options and tell you which we'd pick."
+      title="International shipping, with a team that knows what works where"
+      subtitle="International parcel delivery from the UK to 220+ countries and territories. Express or economy, duties up front or at the door: we lay out the options for each lane and tell you which we'd pick."
       primaryCta={{
         label: "Get Quote",
         href: RATE_CHECKER_URL,
@@ -90,7 +90,7 @@ export default function ShippingInternationalPage() {
           solutionTag: "Export",
           image: {
             src: "/icp/export.jpg",
-            alt: "British Airways aircraft taking off at sunset — UK exports",
+            alt: "British Airways aircraft taking off at sunset, UK exports",
             gradient: "from-accent-light via-white to-bg-secondary",
             icon: Globe,
           },
@@ -104,7 +104,7 @@ export default function ShippingInternationalPage() {
           solutionTag: "Import",
           image: {
             src: "/icp/import.jpg",
-            alt: "Wide-body cargo aircraft on final approach — UK imports",
+            alt: "Wide-body cargo aircraft on final approach, UK imports",
             gradient: "from-bg-secondary via-white to-accent-light",
             icon: Boxes,
           },
@@ -132,7 +132,7 @@ export default function ShippingInternationalPage() {
           solutionTag: "Marketplace",
           image: {
             src: "/icp/marketplace-intl.jpg",
-            alt: "Shopper browsing the Temu app next to a Temu-branded box — cross-border marketplace orders",
+            alt: "Shopper browsing the Temu app next to a Temu-branded box, cross-border marketplace orders",
             gradient: "from-bg-secondary via-white to-accent-light",
             icon: Package,
           },
@@ -146,7 +146,7 @@ export default function ShippingInternationalPage() {
           solutionTag: "3PL",
           image: {
             src: "/icp/3pl-intl.jpg",
-            alt: "Two operators walking a warehouse aisle with a trolley — 3PL fulfilment",
+            alt: "Two operators walking a warehouse aisle with a trolley, 3PL fulfilment",
             gradient: "from-accent-light via-white to-bg-secondary",
             icon: Truck,
           },
@@ -176,7 +176,7 @@ export default function ShippingInternationalPage() {
             logo: "/logos/carriers/dhl_logo-fill.png",
             cells: [
               "220+ countries and territories",
-              "Express Worldwide (next possible working day), Express 9:00 / Express 12:00 (time-definite), Economy Select (1–3 days, EU)",
+              "Express Worldwide (next possible working day), Express 9:00 / Express 12:00 (time-definite), Economy Select (1 to 3 days, EU)",
               "Full pre-clearance, DHL broker network in 220+ countries, MyGTS duty and HS code tools",
               "Time-critical, High-value",
             ],
@@ -186,7 +186,7 @@ export default function ShippingInternationalPage() {
             logo: "/logos/carriers/fedex-icon-fill.png",
             cells: [
               "Up to 220+ countries (varies by service)",
-              "International Priority / Priority Express (1–3 days), International Connect Plus (1–4 days, eCommerce), International Economy (2–5 days)",
+              "International Priority / Priority Express (1 to 3 days), International Connect Plus (1 to 4 days, eCommerce), International Economy (2 to 5 days)",
               "Customs clearance included, strong US customs brokerage",
               "North America, APAC express",
             ],
@@ -196,7 +196,7 @@ export default function ShippingInternationalPage() {
             logo: "/logos/carriers/ups_logo-fill.png",
             cells: [
               "220+ countries and territories",
-              "Worldwide Express Plus / Express (next day, timed), Worldwide Saver (1–3 days), Worldwide Expedited (2–5 days)",
+              "Worldwide Express Plus / Express (next day, timed), Worldwide Saver (1 to 3 days), Worldwide Expedited (2 to 5 days)",
               "In-house customs brokerage, strong in US and EU",
               "US-bound, EU lanes, Regulated goods",
             ],
@@ -206,7 +206,7 @@ export default function ShippingInternationalPage() {
             logo: "/logos/carriers/deutschepost_logo.avif",
             cells: [
               "220+ countries and territories",
-              "Packet Tracked (up to 31.5kg), Warenpost International — Europe 2–6 days, Rest of World 3–9 days",
+              "Packet Tracked (up to 31.5kg), Warenpost International, Europe 2 to 6 days, Rest of World 3 to 9 days",
               "Postal-network clearance via local partners, electronic end-to-end tracking",
               "Lightweight goods, High volume, Lowest unit cost",
             ],
@@ -216,7 +216,7 @@ export default function ShippingInternationalPage() {
             logo: "/logos/carriers/starlinks_logo-fill.png",
             cells: [
               "200+ countries",
-              "European Express (1–2 days), Rest of World (1–3 days)",
+              "European Express (1 to 2 days), Rest of World (1 to 3 days)",
               "Customs clearance support, delivered duty paid options",
               "Cross-border, Fast EU transit",
             ],
@@ -226,7 +226,7 @@ export default function ShippingInternationalPage() {
             logo: "/logos/carriers/evrieu_logo-fill.png",
             cells: [
               "Europe + 200+ countries",
-              "European Tracked (3–7 days), International Tracked (3–7 days)",
+              "European Tracked (3 to 7 days), International Tracked (3 to 7 days)",
               "Cleared via established postal partners in destination countries, parcels up to 15kg",
               "EU eCommerce, Lighter parcels, Drop-off",
             ],
@@ -262,6 +262,16 @@ export default function ShippingInternationalPage() {
       caseStudy={getCaseStudiesByShippingType("International Export")[0] ?? caseStudies[3]}
       caseStudies={getRelevantCaseStudies({ shippingTypes: ["International Export", "International Import"] })}
       faq={[
+        {
+          question: "What is the best international parcel delivery service for a UK business?",
+          answer:
+            "It depends on the lane. For time-critical or high-value parcels, express services from DHL Express, FedEx and UPS deliver in around 1 to 3 working days with customs clearance included. For lighter, lower-value eCommerce parcels, postal-network services such as Deutsche Post and Evri EU cost less and take longer, typically 2 to 9 working days. Connexx compares them on each order and routes the parcel to the best-value service for the destination.",
+        },
+        {
+          question: "Is ITD Global an international delivery company?",
+          answer:
+            "ITD Global is a UK shipping company, founded in 2004, that sells international delivery on the major global carriers' networks. You book through one account on the Connexx platform, and the parcel travels with DHL Express, FedEx, UPS, Evri EU, Deutsche Post or Starlinks on ITD's rates.",
+        },
         {
           question: "How do I know which service fits each market?",
           answer:
