@@ -107,6 +107,10 @@ export const rootMetadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
+  // Business profile domain verification: keep while the profile is in use.
+  other: {
+    "business-profile-verification": "KnYtTGmY5D_Al4-NQwnpbYd2gp_tjzvrdRos5-lRpNM",
+  },
   alternates: { canonical: SITE_URL },
   openGraph: {
     type: "website",
