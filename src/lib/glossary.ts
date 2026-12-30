@@ -192,7 +192,7 @@ export const GLOSSARY_ENTRIES: Entry[] = [
     name: "On-Time Delivery Rate (OTDR)",
     category: "Carrier",
     definition: "An Amazon seller metric tracking the percentage of orders delivered by the promised delivery date.",
-    context: "OTDR is Amazon's newer SLA metric, complementing Valid Tracking Rate and Late Shipment Rate. The threshold is 92 per cent. Carrier choice, dispatch cutoff, and weather all affect it. A multi-carrier platform routes Amazon orders through carriers with strong OTDR performance on the specific lane and weight tier.",
+    context: "OTDR is Amazon's newer SLA metric, complementing Valid Tracking Rate and Late Shipment Rate. The minimum on Amazon.co.uk is 90 per cent. Carrier choice, dispatch cutoff, and weather all affect it. A multi-carrier platform routes Amazon orders through carriers with strong OTDR performance on the specific lane and weight tier.",
     related: [
       { label: "Valid Tracking Rate", href: "#valid-tracking-rate-vtr" },
       { label: "Late Shipment Rate", href: "#late-shipment-rate-lsr" },
@@ -1064,7 +1064,7 @@ export const GLOSSARY_ENTRIES: Entry[] = [
     name: "WISMO (Where Is My Order)",
     category: "Operational",
     definition: "The customer service ticket category covering 'where is my parcel?' enquiries from customers waiting for a delivery.",
-    context: "WISMO is the single largest CS ticket type for any UK eCommerce brand. At 80 tickets a day across four carriers, a CS team can spend five hours daily looking up tracking. The fix is a single tracking view inside the helpdesk, fed by the multi-carrier platform's tracking data. Peak Commerce cut WISMO tickets by 68 per cent on Connexx.",
+    context: "WISMO is the single largest CS ticket type for any UK eCommerce brand. At 80 tickets a day across four carriers, a CS team can spend five hours daily looking up tracking. The fix is a single tracking view inside the helpdesk, fed by the multi-carrier platform's tracking data.",
     related: [
       { label: "Tracking number / consignment reference", href: "#tracking-number--consignment-reference" },
       { label: "CSAT", href: "#csat" },
@@ -1349,7 +1349,7 @@ export const GLOSSARY_ENTRIES: Entry[] = [
     name: "Customs hold",
     category: "Regulatory",
     definition: "A delay imposed by customs authorities (HMRC or the destination country's customs) on a shipment that fails initial checks, pending resolution of a documentation or compliance issue.",
-    context: "Customs holds typically take 24 to 72 hours to resolve and require additional paperwork. The most common causes are misclassified HS codes, missing or wrong EORI, mismatched commercial invoice and packing list, and missing certificates. SwiftLog Fulfilment lifted customs accuracy from 93 per cent to 98.7 per cent on Connexx, cutting customs-related delays by 85 per cent.",
+    context: "Customs holds typically take 24 to 72 hours to resolve and require additional paperwork. The most common causes are misclassified HS codes, missing or wrong EORI, mismatched commercial invoice and packing list, and missing certificates.",
     related: [
       { label: "Pre-clearance", href: "#pre-clearance" },
       { label: "HS code", href: "#hs-code-harmonised-system-code" },
@@ -1361,7 +1361,7 @@ export const GLOSSARY_ENTRIES: Entry[] = [
     name: "Landed cost",
     category: "Regulatory",
     definition: "The total cost of getting goods from a supplier to the final destination, including supplier price, freight, insurance, duty, import VAT, customs fees, and any surcharges.",
-    context: "Landed cost matters most for importers pricing products against margin. Estimates that are off by 10 to 20 per cent erode margin on every unit until the next price review. Northgate Imports lifted duty cost accuracy from 82 per cent to 97 per cent on Connexx, which let finance price every SKU against accurate margin.",
+    context: "Landed cost matters most for importers pricing products against margin. Estimates that are off by 10 to 20 per cent erode margin on every unit until the next price review.",
     related: [
       { label: "Duty", href: "#duty" },
       { label: "UK Global Tariff", href: "#uk-global-tariff" },
