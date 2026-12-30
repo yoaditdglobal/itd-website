@@ -13,15 +13,16 @@ import { ArrowLeft, ArrowRight, Clock, Calendar } from "lucide-react";
 import { linkifyGlossaryTerms } from "@/lib/glossary-inline";
 
 export const metadata = buildMetadata({
-  title: "Fulfilled by Merchant (FBM) on Amazon: UK guide",
+  title: "Amazon FBM (Fulfilled by Merchant): UK shipping guide",
   description:
-    "The operator's guide to FBM on Amazon UK. Buy Box, dispatch metrics, Buy Shipping, carrier choice, and how Seller Fulfilled Prime actually works in 2026.",
+    "What Amazon FBM means, the four metrics that protect your account, which UK carriers pass Valid Tracking Rate, and the right shipping setup at each volume.",
   path: "/resources/guides/fbm",
 });
 
 const PATH = "/resources/guides/fbm";
-const UPDATED = "20 May 2026";
-const UPDATED_ISO = "2026-05-20";
+const UPDATED = "22 December 2026";
+const UPDATED_ISO = "2026-12-22";
+const PUBLISHED_ISO = "2026-05-20";
 
 const sections = [
   { id: "fbm-vs-fba", label: "1. FBM vs FBA: when to choose which" },
@@ -72,13 +73,18 @@ const faqs = [
       "Royal Mail Tracked 24, Royal Mail Tracked 48, Royal Mail Signed, DPD Next Day and Standard, Evri Standard and Next Day, Parcelforce Express24 and Express48, DHL Parcel UK, and Amazon Shipping all push valid tracking events back to Amazon. Untracked services cannot meet VTR. Smaller regional couriers may have valid tracking numbers but lack the Amazon scan-event integration.",
   },
   {
-    question: "How do I keep my Amazon On-Time Delivery Rate above 97%?",
+    question: "How do I keep my Amazon On-Time Delivery Rate above 90%?",
     answer:
       "Three things move the needle. First, set realistic handling time on your listings. If your warehouse closes at 16:00 and orders arriving after 14:00 ship the next day, set handling time to one working day rather than same-day. Second, route to a carrier whose published transit time matches the delivery promise. Third, monitor OTDR weekly, not monthly, so a bad week does not become a bad quarter.",
   },
+  {
+    question: "Who can fulfil orders across Amazon FBM and my own store?",
+    answer:
+      "You can, from your own warehouse, or a 3PL can do it for you. Either way, orders from Amazon and from your own store should land in one dispatch queue and draw on one stock pool, so every order ships before its marketplace deadline. Connexx pulls orders from Amazon, eBay, Etsy, TikTok Shop, Temu and your own Shopify store into one queue, compares your active carriers, and writes tracking back to each channel.",
+  },
 ];
 
-/** HowTo steps mirror the numbered guide sections below — each step anchors
+/** HowTo steps mirror the numbered guide sections below: each step anchors
  *  to its section and states only what that section's prose says. */
 const HOW_TO = {
   path: PATH,
@@ -94,12 +100,12 @@ const HOW_TO = {
     {
       anchor: "metrics",
       name: "Keep the four account metrics inside threshold",
-      text: "Late Shipment Rate below 4%, Pre-Fulfilment Cancel Rate below 2.5%, Valid Tracking Rate above 95%, and On-Time Delivery Rate above 97%. Confirm dispatch in Seller Central before the deadline and use tracked carriers that push scan events to Amazon.",
+      text: "Late Shipment Rate below 4%, Pre-Fulfilment Cancel Rate below 2.5%, Valid Tracking Rate above 95%, and On-Time Delivery Rate of at least 90%. Confirm dispatch in Seller Central before the deadline and use tracked carriers that push scan events to Amazon.",
     },
     {
       anchor: "buy-shipping",
       name: "Ship through Amazon Buy Shipping where it fits",
-      text: "Labels bought inside Seller Central and dispatched by the deadline protect your LSR, VTR and OTDR even when the carrier is delayed. It covers roughly 80% of orders — multi-piece, palletised and specialised services need another route.",
+      text: "Labels bought inside Seller Central and dispatched by the deadline protect your LSR, VTR and OTDR even when the carrier is delayed. It covers roughly 80% of orders; multi-piece, palletised and specialised services need another route.",
     },
     {
       anchor: "carriers",
@@ -128,11 +134,11 @@ export default function FbmGuidePage() {
   const jsonLd = [
     howToSchema(HOW_TO),
     articleSchema({
-      headline: "Fulfilled by Merchant (FBM) on Amazon: the UK seller's guide",
+      headline: "Amazon FBM (Fulfilled by Merchant): the UK seller's shipping guide",
       description:
-        "The operator's guide to FBM on Amazon UK. Buy Box, dispatch metrics, Buy Shipping, carrier choice, and how Seller Fulfilled Prime actually works in 2026.",
+        "What Amazon FBM means, the four metrics that protect your account, which UK carriers pass Valid Tracking Rate, and the right shipping setup at each volume.",
       path: PATH,
-      datePublished: UPDATED_ISO,
+      datePublished: PUBLISHED_ISO,
       dateModified: UPDATED_ISO,
     }),
     breadcrumbSchema([
@@ -160,7 +166,7 @@ export default function FbmGuidePage() {
               <ArrowLeft className="w-4 h-4" /> Back to guides
             </Link>
             <h1 className="text-display-xl text-text-primary">
-              Fulfilled by Merchant on Amazon: the UK seller&apos;s guide
+              Amazon FBM (Fulfilled by Merchant): the UK seller&apos;s shipping guide
             </h1>
             <p className="mt-5 text-body-lg text-text-secondary">
               A working guide for UK Amazon sellers running their own dispatch instead of FBA. The metrics that get you suspended, the carriers that keep you compliant, the workflow that scales past 1,000 orders a day, and how Seller Fulfilled Prime actually works in 2026.
@@ -185,6 +191,23 @@ export default function FbmGuidePage() {
             <p className="text-text-secondary leading-relaxed">
               This guide is for Amazon sellers running FBM (Fulfilled by Merchant), marketplace sellers who dispatch across Amazon plus other platforms, and 3PLs handling client FBM volume. If you are watching your Late Shipment Rate creep towards 4% and Amazon&apos;s seller performance team has started sending warnings, you are the reader we wrote this for. We assume you already know what an ASIN is and have shipped at least one order this week.
             </p>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* Short answer */}
+      <section className="bg-white pb-12">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <div className="rounded-xl border-2 border-accent/30 bg-accent-light/20 p-6 space-y-4 text-text-secondary leading-relaxed">
+              <p className="text-eyebrow text-accent">The short answer</p>
+              <p>
+                <strong className="text-text-primary">Amazon FBM (Fulfilled by Merchant)</strong> means you sell on Amazon but store, pick, pack and ship the orders yourself or through a 3PL, with the carrier you choose. Amazon&apos;s four main dispatch and delivery metrics are Late Shipment Rate below 4%, Pre-Fulfilment Cancel Rate below 2.5%, Valid Tracking Rate above 95% and On-Time Delivery Rate of at least 90%.
+              </p>
+              <p>
+                <strong className="text-text-primary">The best shipping setup for FBM sellers depends on volume.</strong> Under about 50 orders a day on Amazon alone, Amazon Buy Shipping is usually enough. Above about 200 orders a day, or when you sell on several marketplaces, a multi-carrier platform that compares carriers, works to each marketplace&apos;s dispatch deadline and writes tracking back is usually the better fit. Whichever you use, ship with tracked carriers that send scan events back to Amazon, such as Royal Mail Tracked, DPD, Evri, Parcelforce, DHL Parcel UK and Amazon Shipping.
+              </p>
+            </div>
           </ScrollReveal>
         </div>
       </section>
@@ -250,13 +273,10 @@ export default function FbmGuidePage() {
                   <strong className="text-text-primary">Seller Fulfilled Prime.</strong> You qualify for the Prime badge while keeping FBM economics, if you can hit the metrics.
                 </li>
               </ul>
-              <p>
-                The Velocity Sellers case study on this site illustrates a real outcome: an FBM-heavy seller eliminated £12,000 a month in penalty fees by reorganising their dispatch around the right metrics. The seller did not move to FBA. They fixed the FBM workflow.
-              </p>
             </div>
           </section>
 
-          {/* Section 2 — Metrics callout */}
+          {/* Section 2: Metrics callout */}
           <section id="metrics" className="scroll-mt-24">
             <h2 className="text-display-lg text-text-primary mb-5">
               2. The four Amazon FBM metrics that matter
@@ -297,7 +317,7 @@ export default function FbmGuidePage() {
                   </tr>
                   <tr>
                     <td className="px-4 py-3 font-medium text-text-primary">On-Time Delivery Rate (OTDR)</td>
-                    <td className="px-4 py-3 font-semibold text-accent">Above 97%</td>
+                    <td className="px-4 py-3 font-semibold text-accent">At least 90%</td>
                     <td className="px-4 py-3">Orders delivered on or before the estimated delivery date</td>
                     <td className="px-4 py-3">Account review, loss of Prime</td>
                   </tr>
@@ -397,49 +417,49 @@ export default function FbmGuidePage() {
                 <tbody className="divide-y divide-border text-text-secondary">
                   <tr>
                     <td className="px-3 py-3 font-medium text-text-primary">Royal Mail Tracked 48</td>
-                    <td className="px-3 py-3">£2.50–£3.50</td>
+                    <td className="px-3 py-3">£2.50 to £3.50</td>
                     <td className="px-3 py-3">2-3 working days</td>
                     <td className="px-3 py-3">Standard FBM under 2kg, low-value</td>
                     <td className="px-3 py-3">VTR-compliant, LSR-compliant</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-3 font-medium text-text-primary">Royal Mail Tracked 24</td>
-                    <td className="px-3 py-3">£3.50–£4.50</td>
+                    <td className="px-3 py-3">£3.50 to £4.50</td>
                     <td className="px-3 py-3">1-2 working days</td>
                     <td className="px-3 py-3">Expedited FBM, fast-shipping items</td>
                     <td className="px-3 py-3">VTR, LSR, SFP-eligible</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-3 font-medium text-text-primary">Royal Mail Signed</td>
-                    <td className="px-3 py-3">£4.50–£6.00</td>
+                    <td className="px-3 py-3">£4.50 to £6.00</td>
                     <td className="px-3 py-3">1-2 working days</td>
                     <td className="px-3 py-3">High-value, compensation tier</td>
                     <td className="px-3 py-3">VTR-compliant</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-3 font-medium text-text-primary">DPD Next Day</td>
-                    <td className="px-3 py-3">£5.50–£7.50</td>
+                    <td className="px-3 py-3">£5.50 to £7.50</td>
                     <td className="px-3 py-3">Next working day</td>
                     <td className="px-3 py-3">Expedited, parcels above 2kg, SFP</td>
                     <td className="px-3 py-3">VTR, LSR, SFP-eligible</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-3 font-medium text-text-primary">Evri Standard</td>
-                    <td className="px-3 py-3">£2.30–£3.20</td>
+                    <td className="px-3 py-3">£2.30 to £3.20</td>
                     <td className="px-3 py-3">2-4 working days</td>
                     <td className="px-3 py-3">Sub-£10 items, weight-sensitive</td>
                     <td className="px-3 py-3">VTR-compliant, OTDR risk at peak</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-3 font-medium text-text-primary">Amazon Shipping</td>
-                    <td className="px-3 py-3">£2.50–£4.50</td>
+                    <td className="px-3 py-3">£2.50 to £4.50</td>
                     <td className="px-3 py-3">Next day or 2-day</td>
                     <td className="px-3 py-3">Amazon orders qualifying for Amazon Shipping</td>
                     <td className="px-3 py-3">All metrics protected via Buy Shipping</td>
                   </tr>
                   <tr>
                     <td className="px-3 py-3 font-medium text-text-primary">Parcelforce Express24</td>
-                    <td className="px-3 py-3">£6.50–£9.00</td>
+                    <td className="px-3 py-3">£6.50 to £9.00</td>
                     <td className="px-3 py-3">Next working day</td>
                     <td className="px-3 py-3">Heavy parcels (over 5kg), business addresses</td>
                     <td className="px-3 py-3">VTR-compliant</td>
@@ -620,7 +640,7 @@ export default function FbmGuidePage() {
                 </li>
               </ul>
               <p>
-                The Velocity Sellers case study illustrates the outcome. A multi-marketplace seller hitting £12,000 a month in penalty fees moved their dispatch onto a single multi-carrier workflow. Penalty fees dropped to zero. Fulfilment time dropped from 72 hours to 24 hours. Seller ratings went from 94% to 99.2%. The seller did not move to FBA. They fixed the FBM workflow.
+                For a real example of a fulfilment company shipping Amazon orders through ITD, see the <Link href="/resources/case-studies/wenrit-global" className="text-accent hover:underline">Wenrit Global case study</Link>. Wenrit Global distributes flatpack furniture and household goods across the UK for clients who sell on Amazon and rely on it to deliver once an order is placed. It moves around 2,000 parcels a day through ITD Global, much of it outside standard parcel sizes.
               </p>
               <p>
                 For more on how this works in practice, see <Link href="/solutions/marketplace-seller" className="text-accent hover:underline">our marketplace seller solution page</Link>.
@@ -683,11 +703,11 @@ export default function FbmGuidePage() {
               </li>
               <li>
                 <Link
-                  href="/resources/case-studies/west-ham-united"
+                  href="/resources/case-studies/wenrit-global"
                   className="group flex items-center justify-between gap-4 p-4 bg-bg-secondary rounded-xl border border-border hover:border-accent/20 transition-colors"
                 >
                   <span className="text-sm font-medium text-text-primary group-hover:text-accent">
-                    Velocity Sellers case study
+                    Wenrit Global case study
                   </span>
                   <ArrowRight className="w-4 h-4 text-text-tertiary group-hover:text-accent group-hover:translate-x-1 transition-transform" />
                 </Link>
@@ -716,7 +736,7 @@ export default function FbmGuidePage() {
               Running FBM on Amazon at volume?
             </h2>
             <p className="text-white/80 mb-8 text-body-lg">
-              Connexx covers the orders Buy Shipping does not, routes across every marketplace from one queue, and writes tracking back to Amazon, eBay, Etsy, and TikTok Shop automatically. Velocity Sellers eliminated £12,000 a month in penalty fees on the same setup.
+              Connexx covers the orders Buy Shipping does not, routes across every marketplace from one queue, and writes tracking back to Amazon, eBay, Etsy, and TikTok Shop automatically.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -726,10 +746,10 @@ export default function FbmGuidePage() {
                 See how Connexx keeps your FBM metrics safe
               </Link>
               <Link
-                href="/resources/case-studies/west-ham-united"
+                href="/resources/case-studies/wenrit-global"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-transparent px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
               >
-                Read the Velocity Sellers case study
+                Read the Wenrit Global case study
               </Link>
             </div>
           </ScrollReveal>
