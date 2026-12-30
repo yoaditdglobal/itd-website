@@ -8,7 +8,7 @@ import { Eye, MapPin, Plug, ShoppingCart, Zap } from "lucide-react";
 export const metadata = buildMetadata({
   title: "eCommerce shipping",
   description:
-    "Cut shipping costs by routing every order through the cheapest compliant carrier. Connexx connects Shopify, WooCommerce, and 12+ carriers from one dashboard.",
+    "Cut shipping costs by routing every order through the cheapest compliant carrier. Connexx connects Shopify, WooCommerce, and 16 carriers from one dashboard.",
   path: "/solutions/ecommerce",
 });
 
@@ -46,7 +46,7 @@ export default function EcommercePage() {
         serviceSchema({
           name: "eCommerce shipping software",
           description:
-            "Multi-carrier shipping platform for UK eCommerce retailers. Connects Shopify, WooCommerce, and 12+ carriers in a single dashboard with automated rate comparison.",
+            "Multi-carrier shipping platform for UK eCommerce retailers. Connects Shopify, WooCommerce, and 16 carriers in a single dashboard with automated rate comparison.",
           path: "/solutions/ecommerce",
           serviceType: "Multi-Carrier Shipping Software",
           areaServed: ["United Kingdom", "European Union", "Worldwide"],

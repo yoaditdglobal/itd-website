@@ -31,9 +31,9 @@ const subcategories = [
     icon: ShieldCheck,
     name: "Claims policies by carrier",
     description:
-      "Loss and damage claim windows, value limits, and the evidence to send — for all 14 carriers ITD works with.",
+      "Loss and damage claim windows, value limits, and the evidence to send, across 14 carrier policies.",
     href: "/help/account/claims",
-    meta: "14 carriers",
+    meta: "14 policies",
     live: true,
   },
 ];
