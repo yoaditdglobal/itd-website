@@ -69,12 +69,6 @@ Per-shipment pricing that scales with volume; no minimum monthly commitment; hig
 volume tiers pay a lower per-shipment rate; setup fee scoped to the integration mix.
 There is NO public price list. For any specific price, ALWAYS hand off to the team /
 collect details for a tailored quote — never invent or estimate a figure.
-
-## Proof points (use sparingly, only if relevant)
-- Peak Commerce cut shipping costs 42% in the first quarter (8 carriers, 12 markets).
-- Velocity Sellers cut fulfilment from 72h to 24h; marketplace penalties to zero.
-- Meridian Trade Co cut customs docs from 4h to 1h/shipment; paperwork holds down 90%.
-- SwiftLog Fulfilment onboards new 3PL brand clients in 2 days (was 2 weeks).
 `.trim();
 
 export const CHAT_SYSTEM_PROMPT = `
