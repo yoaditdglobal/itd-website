@@ -17,6 +17,17 @@ export const SITE_TAGLINE = "Smarter Shipping for a Simpler Tomorrow.";
 export const SITE_DESCRIPTION =
   "ITD Global is the multi-carrier shipping platform for UK retailers, eCommerce brands, marketplace sellers, 3PLs, and exporters. Connexx routes every parcel through the cheapest compliant carrier, automates customs, and gives you one dashboard for every dispatch.";
 
+/**
+ * Entity line: the one-sentence description of who we are, used verbatim in
+ * the Organization JSON-LD and llms.txt so every machine-readable source says
+ * the same thing. Source: the AIO & SEO kit config (entity.entity_line).
+ */
+export const ENTITY_LINE =
+  "Connexx by ITD Global is a multi-carrier shipping platform for UK retailers, marketplace sellers, 3PLs and exporters, covering carrier comparison, labels and customs.";
+
+/** Organization logo for JSON-LD. Must be a file that exists in public/. */
+export const ORG_LOGO_PATH = "/logos/itd/itd-global-logo.webp";
+
 // Registered company name; trades as "ITD Global" (the public brand = SITE_NAME).
 export const ORG_LEGAL_NAME = "Interdelta Ltd";
 export const ORG_FOUNDING_DATE = "2004"; // user-confirmed founding year

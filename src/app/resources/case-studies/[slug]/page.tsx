@@ -12,7 +12,6 @@ import {
   JsonLd,
   breadcrumbSchema,
   articleSchema,
-  reviewSchema,
 } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/metadata";
 import {
@@ -55,6 +54,7 @@ export async function generateMetadata({
     path: `${CS_BASE}/${cs.slug}`,
     image: cs.heroImage,
     ogType: "article",
+    markdownPath: `${CS_BASE}/${cs.slug}.md`,
   });
 }
 
@@ -145,14 +145,9 @@ export default async function CaseStudyPage({
       description: cs.summary,
       path,
       datePublished: cs.datePublished ?? DEFAULT_PUBLISHED,
+      image: cs.heroImage,
     }),
   ];
-  const lead = quotes[0];
-  if (lead?.name) {
-    ld.push(
-      reviewSchema({ reviewBody: lead.quote, author: lead.name, path }),
-    );
-  }
 
   return (
     <>
