@@ -11,23 +11,24 @@ import {
 import { ArrowLeft } from "lucide-react";
 
 const PATH = "/help/carrier/yodel-inpost";
-const UPDATED = "2026-07-28";
-const UPDATED_LABEL = "28 July 2026";
+const PUBLISHED = "2026-07-28";
+const UPDATED = "2026-12-22";
+const UPDATED_LABEL = "22 December 2026";
 
 export const metadata = buildMetadata({
-  title: "Yodel is now InPost — what this means for your deliveries",
+  title: "Are Yodel and InPost the same? Yodel is now InPost",
   description:
-    "Yodel and InPost have combined into a single delivery network. What changed on 17 July 2026, what carries over automatically, and where to go for tracking and support.",
+    "Yes. InPost bought Yodel's parent company in 2025 and Yodel moved fully to the InPost brand on 17 July 2026. What changed, what carried over, where to get help.",
   path: PATH,
 });
 
 const jsonLd = [
   articleSchema({
-    headline: "Yodel is now InPost: what this means for your deliveries",
+    headline: "Are Yodel and InPost the same? Yodel is now InPost",
     description:
-      "Yodel and InPost have combined into a single delivery network. What changed on 17 July 2026, what carries over automatically, and where to go for tracking and support.",
+      "Yes. InPost bought Yodel's parent company in 2025 and Yodel moved fully to the InPost brand on 17 July 2026. What changed, what carried over, where to get help.",
     path: PATH,
-    datePublished: UPDATED,
+    datePublished: PUBLISHED,
     dateModified: UPDATED,
   }),
   breadcrumbSchema([
@@ -65,7 +66,7 @@ export default function YodelInpostArticlePage() {
               <span className="text-eyebrow text-accent">Carrier update</span>
             </div>
             <h1 className="text-display-lg text-text-primary">
-              Yodel is now InPost: what this means for your deliveries
+              Are Yodel and InPost the same? Yodel is now InPost
             </h1>
             <p className="mt-5 text-body-lg text-text-secondary">
               Yodel and InPost have combined into a single delivery network.
@@ -81,7 +82,7 @@ export default function YodelInpostArticlePage() {
       {/* Article */}
       <article className="bg-white pb-16 md:pb-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Lead image — Yodel → InPost brand transition */}
+          {/* Lead image: Yodel to InPost brand transition */}
           <ScrollReveal>
             <figure className="overflow-hidden rounded-xl border border-border">
               <Image
@@ -96,6 +97,23 @@ export default function YodelInpostArticlePage() {
               />
             </figure>
           </ScrollReveal>
+
+          <section aria-labelledby="short-answer">
+            <div className="rounded-xl border-2 border-accent/30 bg-accent-light/20 p-6">
+              <p id="short-answer" className="text-eyebrow text-accent mb-3">
+                The short answer
+              </p>
+              <p className="text-body-md text-text-secondary leading-relaxed">
+                <strong className="text-text-primary">Yes, Yodel and InPost are now the same company and the same delivery network.</strong>{" "}
+                InPost acquired Yodel&rsquo;s parent company in 2025. On 17 July
+                2026, Yodel by InPost moved fully to the InPost brand and the
+                Yodel website and app were retired. Tracking, accounts and
+                customer support now run through InPost, and Yodel&rsquo;s
+                doorstep delivery service has joined InPost&rsquo;s locker and
+                out-of-home network.
+              </p>
+            </div>
+          </section>
 
           <section aria-labelledby="whats-happened">
             <h2 id="whats-happened" className="text-heading-lg text-text-primary mb-4">
@@ -143,7 +161,7 @@ export default function YodelInpostArticlePage() {
             <p className="text-eyebrow text-accent mb-2">Good to know</p>
             <p className="text-text-primary text-body-sm leading-relaxed">
               You may still see the Yodel name on some retailers&rsquo; websites
-              for a period — this is expected to continue through 2027 as those
+              for a period. This is expected to continue through 2027 as those
               retailers update their systems. Regardless, your parcel is moving
               through the same network.
             </p>
@@ -154,7 +172,7 @@ export default function YodelInpostArticlePage() {
               Questions about how this affects your shipments
             </h2>
             <p className="text-body-md text-text-secondary leading-relaxed">
-              Please contact your Account Manager — they can walk you through
+              Please contact your Account Manager: they can walk you through
               anything this change touches on your account, from service
               mapping to tracking. You can also read more about{" "}
               <Link
@@ -162,6 +180,14 @@ export default function YodelInpostArticlePage() {
                 className="text-accent hover:underline underline-offset-2"
               >
                 shipping with InPost through ITD
+              </Link>
+              . If you send parcels as a business, you can book InPost
+              services alongside your other carriers in one place with{" "}
+              <Link
+                href="/connexx"
+                className="text-accent hover:underline underline-offset-2"
+              >
+                Connexx
               </Link>
               .
             </p>
