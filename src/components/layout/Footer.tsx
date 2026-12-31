@@ -199,7 +199,7 @@ export default function Footer() {
             </div>
           </div>
           <div className="text-xs text-white/30">
-            &copy; {new Date().getFullYear()} ITD Global. All rights reserved.
+            &copy; {Math.max(2027, new Date().getFullYear())} ITD Global. All rights reserved.
           </div>
         </div>
 
